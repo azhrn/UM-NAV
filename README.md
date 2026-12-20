@@ -25,3 +25,11 @@ A mobile-first pilot for Block B, Floor 1. Open site/index.html in a browser to 
 - The zoom controls adjust the floor map. Swipe to pan a zoomed map. Fit floor restores the overview. The app uses no external fonts, scripts or map services.
 
 Official guides: https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository and https://docs.netlify.com/start/quickstarts/deploy-from-repository/
+
+## Location QR pilot
+
+The pilot accepts the example checkpoint codes `b1-main` (Main Entrance) and `b1-block-a` (Exit to Block A). To make a sign scannable with a phone’s regular camera, encode the deployed site URL with a checkpoint parameter, for example `https://YOUR-SITE.netlify.app/?checkpoint=b1-main`. Opening that link sets the starting point, then the visitor can select a room. Print the checkpoint code below the QR so visitors can also enter it from **Scan location QR**.
+
+In-app scanning needs camera permission, a secure context such as HTTPS or localhost, and a browser with QR support through `BarcodeDetector`. Visitors can use the printed code or their phone camera when in-app scanning is unavailable. A scan records a fixed checkpoint and scanning again updates it.
+
+Select MM5 and set the starting point to `b1-main` to preview the dotted path. The path is illustrative and needs on-site verification before use as walking directions. Other checkpoint and destination pairs show the map markers where applicable and explain that a route preview is unavailable.

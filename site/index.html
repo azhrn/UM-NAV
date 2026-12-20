@@ -1,56 +1,88 @@
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>UM-NAV</title>
-		<link rel="stylesheet" href="style.css">
-		<script defer src="places.js"></script>
-		<script defer src="app.js"></script>
-	</head>
-	<body>
-		<header>UM-NAV</header>
-		<main>
-			<h1>Find your room</h1>
-			<label for="search">Room code, name or landmark</label>
-			<input
-				type="search"
-				id="search"
-				placeholder="Try DK1 or Makmal Mikro"
-				autocomplete="off"
-			>
-			<div id="results"></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7ef">
+  <title>UM-NAV · Campus wayfinding</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="places.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+      <div><strong>UM-NAV</strong><small>Campus wayfinding</small></div>
+    </div>
+    <button id="scan" class="primary" aria-haspopup="dialog">Scan location QR</button>
+  </header>
+  <main>
+    <section class="panel search-panel" aria-labelledby="search-title">
+      <h1 id="search-title">Find a room</h1>
+      <label class="sr-only" for="search">Room code, name or landmark</label>
+      <input type="search" id="search" placeholder="Search by room code or name" autocomplete="off">
+      <div id="filters" class="filters" role="group" aria-label="Filter rooms">
+        <button data-filter="all" aria-pressed="true">All</button>
+        <button data-filter="lecture" aria-pressed="false">Lecture halls</button>
+        <button data-filter="lab" aria-pressed="false">Labs</button>
+        <button data-filter="toilet" aria-pressed="false">Toilets</button>
+      </div>
+      <p id="results-status" class="muted" role="status"></p>
+      <div id="results" class="place-list"></div>
+      <details>
+        <summary>Browse places on this floor</summary>
+        <div id="directory" class="place-list"></div>
+      </details>
+    </section>
 
-			<section aria-labelledby="floor">
-				<h2 id="floor"></h2>
-				<div class="toolbar">
-					<strong id="selected" aria-live="polite">Floor overview</strong>
-					<button id="share" hidden>Copy link</button>
-				</div>
-				<div
-					id="viewport"
-					tabindex="0"
-					aria-label="Floor plan. Scroll to pan."
-				>
-					<div id="drawing">
-						<img id="map" alt="">
-						<span id="pin" hidden></span>
-					</div>
-				</div>
-				<div class="controls">
-					<button id="out" aria-label="Zoom out">−</button>
-					<button id="zoom" aria-label="Zoom in">+</button>
-					<button id="fit">Fit floor</button>
-				</div>
-				<small>
-					Approximate layout based on a student map. Follow the posted room signs.
-				</small>
-			</section>
+    <section class="map-section" aria-labelledby="floor">
+      <div class="map-panel">
+        <h2 id="floor"></h2>
+        <div id="viewport" tabindex="0" aria-label="Floor plan. Scroll to pan.">
+          <div id="drawing">
+            <img id="map" alt="">
+            <svg id="route" aria-hidden="true"><polyline class="route-halo"/><polyline class="route-dots"/></svg>
+            <span id="origin" hidden aria-hidden="true"></span>
+            <span id="pin" hidden aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="controls" role="group" aria-label="Map zoom">
+          <button id="out" aria-label="Zoom out">−</button>
+          <button id="zoom" aria-label="Zoom in">+</button>
+          <button id="fit">Fit floor</button>
+        </div>
+      </div>
+      <div class="panel room-card">
+        <div>
+          <h2 id="selected" tabindex="-1">Floor overview</h2>
+          <p id="location-status" class="muted" role="status">Select a room to see its location.</p>
+        </div>
+        <button id="share" class="primary" hidden>Copy link</button>
+      </div>
+      <small class="map-note">Schematic floor plan. Follow the posted room signs.</small>
+    </section>
+  </main>
 
-			<details>
-				<summary>Browse places on this floor</summary>
-				<div id="directory"></div>
-			</details>
-		</main>
-	</body>
+  <dialog id="scanner" aria-labelledby="scanner-title">
+    <div class="dialog-heading">
+      <h2 id="scanner-title">Scan a location QR</h2>
+      <form method="dialog"><button aria-label="Close scanner">×</button></form>
+    </div>
+    <p class="muted">Point your camera at a UM-NAV QR sign to set your starting point.</p>
+    <div id="camera" class="camera" hidden>
+      <video id="video" playsinline muted aria-label="Camera preview"></video>
+      <div class="viewfinder" aria-hidden="true"></div>
+    </div>
+    <p id="scan-status" class="muted" role="status"></p>
+    <button id="start-camera" class="primary">Open camera</button>
+    <form id="checkpoint-form">
+      <label for="checkpoint">Or enter the checkpoint code</label>
+      <div class="checkpoint-row">
+        <input id="checkpoint" placeholder="e.g. b1-main" autocomplete="off" autocapitalize="off">
+        <button type="submit">Set location</button>
+      </div>
+    </form>
+  </dialog>
+</body>
 </html>
