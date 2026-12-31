@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111923">
+  <meta name="theme-color" content="#fff7ef">
   <title>UM-NAV · Campus wayfinding</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <script defer src="places.js"></script>
   <script defer src="graph.js"></script>
@@ -16,7 +17,13 @@
       <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
       <div><strong>UM-NAV</strong><small>Campus wayfinding</small></div>
     </div>
-    <button id="scan" class="primary" aria-haspopup="dialog">Choose start / scan QR</button>
+    <div class="header-actions">
+      <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg id="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg>
+        <svg id="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+      <button id="scan" class="primary" aria-haspopup="dialog">Choose start / scan QR</button>
+    </div>
   </header>
   <main>
     <section class="panel search-panel" aria-labelledby="search-title">

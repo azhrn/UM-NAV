@@ -1,4 +1,28 @@
 :root {
+  color-scheme: light;
+  --ink: #162a41;
+  --muted: #53687e;
+  --accent: #b5440c;
+  --pale: #fff0e5;
+  --line: #ecd6c6;
+  --surface: #fff;
+  --paper: #fff7ef;
+  --accent-strong: #b5440c;
+  --button-surface: #fff;
+  --primary-hover: #913408;
+  --placeholder: #53687e;
+  --code-surface: #fff7ef;
+  --map-surface: #fcebdd;
+  --route-halo: #fff;
+  --pin-ink: #fff;
+  --origin-glow: #b5440c55;
+  --dialog-backdrop: #162a4199;
+  --checkpoint-separator: #ecd6c6;
+  --camera-bg: #162a41;
+  --camera-outline: #ffd0a7;
+  --camera-shadow: #162a4166;
+}
+:root[data-theme="dark"] {
   color-scheme: dark;
   --ink: #edf1f5;
   --muted: #aeb9c5;
@@ -8,6 +32,19 @@
   --line: #384452;
   --surface: #202b37;
   --paper: #111923;
+  --button-surface: #18222e;
+  --primary-hover: #bd6138;
+  --placeholder: #8996a5;
+  --code-surface: #18222e;
+  --map-surface: #0b121a;
+  --route-halo: #111923;
+  --pin-ink: #111923;
+  --origin-glow: #f0a07080;
+  --dialog-backdrop: #070b10cc;
+  --checkpoint-separator: #38445280;
+  --camera-bg: #070d13;
+  --camera-outline: #f0a070;
+  --camera-shadow: #070d1399;
 }
 
 * { box-sizing: border-box; }
@@ -47,14 +84,14 @@ main { display: grid; gap: 1rem; padding-bottom: 2rem; }
 
 button, input, summary { font: inherit; }
 button, input { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; }
-button { background: #18222e; color: var(--ink); padding: .45rem .8rem; cursor: pointer; font-weight: 650; }
+button { background: var(--button-surface); color: var(--ink); padding: .45rem .8rem; cursor: pointer; font-weight: 650; }
 button:disabled { opacity: .45; cursor: default; }
 button:hover:not(:disabled) { border-color: var(--accent); }
 button.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: white; }
-button.primary:hover { background: #bd6138; }
+button.primary:hover { background: var(--primary-hover); }
 .masthead button { font-size: .8rem; }
-input { width: 100%; min-width: 0; padding: .65rem .8rem; color: var(--ink); background: #18222e; }
-input::placeholder { color: #8996a5; opacity: 1; }
+input { width: 100%; min-width: 0; padding: .65rem .8rem; color: var(--ink); background: var(--button-surface); }
+input::placeholder { color: var(--placeholder); opacity: 1; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .filters { display: flex; flex-wrap: wrap; gap: .35rem; }
@@ -65,12 +102,12 @@ input::placeholder { color: #8996a5; opacity: 1; }
 summary { cursor: pointer; padding-block: .5rem; font-weight: 650; }
 .place-list { display: grid; gap: .4rem; }
 .place-list button { display: flex; gap: .6rem; align-items: center; text-align: left; width: 100%; }
-.place-code { color: var(--accent); background: #18222e; border-radius: 6px; padding: .25rem .4rem; font-size: .75rem; }
+.place-code { color: var(--accent); background: var(--code-surface); border-radius: 6px; padding: .25rem .4rem; font-size: .75rem; }
 .place-name { flex: 1; }
 .place-name small { display: block; font-weight: 400; }
 
 .map-section { min-width: 0; display: grid; align-content: start; gap: .75rem; }
-.map-panel { position: relative; border: 1px solid var(--line); border-radius: 16px; background: #0b121a; }
+.map-panel { position: relative; border: 1px solid var(--line); border-radius: 16px; background: var(--map-surface); }
 #floor { position: absolute; z-index: 1; top: .65rem; left: .65rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: .3rem .65rem; border-radius: 99px; font-size: .8rem; pointer-events: none; }
 #viewport { overflow: auto; height: clamp(275px, 48vh, 530px); border-radius: inherit; display: grid; align-items: safe center; justify-items: safe center; scroll-behavior: smooth; overscroll-behavior: contain; cursor: grab; touch-action: pan-x pan-y; }
 #viewport.is-panning { cursor: grabbing; scroll-behavior: auto; }
@@ -79,12 +116,12 @@ summary { cursor: pointer; padding-block: .5rem; font-weight: 650; }
 #map { display: block; width: 100%; height: auto; }
 #route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #route polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.route-halo { stroke: #111923; stroke-width: 16; }
+.route-halo { stroke: var(--route-halo); stroke-width: 16; }
 .route-dots { stroke: var(--accent); stroke-width: 8; stroke-dasharray: 1 17; }
 #pin, #origin { position: absolute; pointer-events: none; }
-#pin { z-index: 3; background: var(--accent); color: white; border: 2px solid white; border-radius: 9px; font-size: .75rem; font-weight: 750; padding: .25rem .45rem; transform: translate(-50%, calc(-100% - 5px)); white-space: nowrap; }
+#pin { z-index: 3; background: var(--accent); color: var(--pin-ink); border: 2px solid white; border-radius: 9px; font-size: .75rem; font-weight: 750; padding: .25rem .45rem; transform: translate(-50%, calc(-100% - 5px)); white-space: nowrap; }
 #pin::after { content: ""; position: absolute; left: calc(50% - 5px); bottom: -6px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
-#origin { z-index: 2; width: 20px; height: 20px; background: var(--accent); border: 3px solid white; border-radius: 50%; box-shadow: 0 0 0 4px #f0a07080; transform: translate(-50%, -50%); }
+#origin { z-index: 2; width: 20px; height: 20px; background: var(--accent); border: 3px solid white; border-radius: 50%; box-shadow: 0 0 0 4px var(--origin-glow); transform: translate(-50%, -50%); }
 #origin::after { content: "You are here"; position: absolute; left: 50%; bottom: calc(100% + 8px); padding: .2rem .45rem; background: var(--accent-strong); color: white; border: 1px solid white; border-radius: 99px; font-size: .7rem; font-weight: 700; line-height: 1.25; white-space: nowrap; transform: translateX(-50%); }
 #destination { position: absolute; z-index: 4; display: grid; place-items: center; width: 23px; height: 23px; background: #247f72; color: white; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 0 4px #45b7a280; font-size: .7rem; font-weight: 800; line-height: 1; transform: translate(-50%, -50%); pointer-events: none; }
 .controls { position: absolute; bottom: .65rem; right: .65rem; display: flex; gap: .3rem; }
@@ -99,7 +136,7 @@ summary { cursor: pointer; padding-block: .5rem; font-weight: 650; }
 .map-note { padding-inline: .25rem; }
 
 dialog { width: min(440px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); color: var(--ink); }
-dialog::backdrop { background: #070b10cc; }
+dialog::backdrop { background: var(--dialog-backdrop); }
 .dialog-heading, .checkpoint-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 dialog p { margin: .65rem 0; }
 #checkpoint-form { margin-top: 1rem; }
@@ -109,17 +146,17 @@ dialog p { margin: .65rem 0; }
 .checkpoint-picker h3 { font-size: .9rem; }
 .picker-modes { width: 100%; }
 .picker-modes button { flex: 1; }
-.checkpoint-list { max-height: 12rem; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 10px; background: #18222e; }
+.checkpoint-list { max-height: 12rem; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 10px; background: var(--button-surface); }
 .checkpoint-group + .checkpoint-group { border-top: 1px solid var(--line); }
 .checkpoint-group h3 { position: sticky; top: 0; margin: 0; padding: .35rem .55rem; background: var(--surface); color: var(--muted); font-size: .72rem; }
 .checkpoint-option { display: flex; justify-content: space-between; align-items: center; gap: .5rem; width: 100%; min-height: 36px; padding: .3rem .55rem; border: 0; border-radius: 0; background: transparent; text-align: left; font-size: .78rem; }
-.checkpoint-option + .checkpoint-option { border-top: 1px solid #38445280; }
+.checkpoint-option + .checkpoint-option { border-top: 1px solid var(--checkpoint-separator); }
 .checkpoint-option small { flex: 0 0 auto; font-size: .68rem; font-weight: 400; }
 .checkpoint-option:disabled { cursor: not-allowed; }
 .checkpoint-empty { padding: .55rem; font-size: .8rem; }
-.camera { position: relative; margin-top: .75rem; background: #070d13; border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; }
+.camera { position: relative; margin-top: .75rem; background: var(--camera-bg); border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; }
 .camera video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.viewfinder { position: absolute; inset: 15% 24%; border: 3px solid var(--accent); border-radius: 14px; box-shadow: 0 0 0 100px #070d1399; pointer-events: none; }
+.viewfinder { position: absolute; inset: 15% 24%; border: 3px solid var(--camera-outline); border-radius: 14px; box-shadow: 0 0 0 100px var(--camera-shadow); pointer-events: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -132,4 +169,17 @@ dialog p { margin: .65rem 0; }
 @media (max-width: 380px) {
   .masthead, main { width: calc(100% - 1rem); }
   .masthead button { padding-inline: .45rem; }
+}
+
+/* Preserve the light theme from main; the exported blueprints use pale strokes,
+   so only their image is color-adjusted in light mode. Route overlays are not filtered. */
+:root:not([data-theme="dark"]) #map { filter: invert(1) hue-rotate(180deg); }
+:root[data-theme="dark"] #map { filter: none; }
+.header-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .4rem; }
+#theme-toggle { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; }
+#theme-toggle svg { width: 20px; height: 20px; }
+@media (max-width: 380px) {
+  .masthead { gap: .5rem; }
+  .header-actions { gap: .25rem; }
+  .brand { flex-shrink: 0; }
 }
