@@ -57,10 +57,10 @@ Netlify serves the `site/` directory (configured in `netlify.toml`).
 | `site/maps/` | Original and generated floor geometry |
 | `scripts/map-labels.tsv` | Editable bilingual map label inventory |
 | `scripts/build-map-data.py` | Regenerates the geometry and interactive map data |
-| `tests/` | Automated navigation and theme regression checks |
+| `tests/` | Automated navigation, theme and interaction regression checks |
 
 For local development, serve `site/` with any static HTTP server.
-Run `node tests/navigation.test.cjs` and `node tests/theme.test.cjs` from the
+Run `node tests/navigation.test.cjs`, `node tests/theme.test.cjs` and `node tests/interaction.test.cjs` from the
 repository root (no npm dependencies required). Regenerating map data requires
 Python with PyMuPDF, numpy, scipy and contourpy; see the generator script.
 

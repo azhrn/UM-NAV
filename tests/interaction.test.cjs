@@ -1,0 +1,78 @@
+const assert = require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const site=path.join(__dirname,'../site');
+const read=file=>fs.readFileSync(path.join(site,file),'utf8');
+class Element {
+  constructor(tag='div') {this.tagName=tag;this.children=[];this.attributes={};this.dataset={};this.style={};this.listeners={};this.value='';this.textContent='';this.hidden=false;this.clientWidth=350;this.clientHeight=400;this.scrollLeft=0;this.scrollTop=0;this.classList={add(){},remove(){}};}
+  setAttribute(k,v){this.attributes[k]=String(v);if(k.startsWith('data-'))this.dataset[k.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase())]=String(v);}
+  getAttribute(k){return this.attributes[k]??null;}
+  hasAttribute(k){return Object.hasOwn(this.attributes,k);}
+  append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n);}}
+  replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+  get childElementCount(){return this.children.length;}
+  get offsetWidth(){return parseFloat(this.style.width)||350;}
+  getBoundingClientRect(){return {left:0,top:0,width:this.offsetWidth,height:400};}
+  addEventListener(k,v){this.listeners[k]=v;}
+  querySelectorAll(selector){
+    const check=e=>selector==='button'?e.tagName==='button':selector.startsWith('[')?e.hasAttribute(selector.slice(1,-1).split('=')[0]):false;
+    return this.children.flatMap(e=>[...(check(e)?[e]:[]),...e.querySelectorAll(selector)]);
+  }
+  closest(selector){const key=selector.slice(1,-1);return this.hasAttribute(key)?this:this.parent?.closest(selector)||null;}
+  scrollTo({left,top}){this.scrollLeft=left;this.scrollTop=top;}
+  focus(){}
+  showModal(){this.open=true;}
+  close(){this.open=false;this.listeners.close?.();}
+}
+const html=read('index.html'),els={};
+for(const m of html.matchAll(/<([a-z0-9]+)\b[^>]*\bid="([^"]+)"/g))els[m[2]]=new Element(m[1]);
+for(const [container,attr,values] of [['blocks','data-block',['a','b']],['levels','data-level',['ground','floor1','floor2']],['filters','data-filter',['all','lecture','lab','toilet']]])
+for(const value of values){const b=new Element('button');b.setAttribute(attr,value);els[container].append(b);}
+const prefs=new Map();
+const location={href:'https://test.example/',origin:'https://test.example'};
+const ctx=vm.createContext({
+  document:{documentElement:{dataset:{theme:'light'}},title:'',getElementById:id=>els[id]||null,
+    createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag),querySelectorAll:()=>[]},
+  window:{addEventListener(){},prompt(){}},
+  localStorage:{getItem:key=>prefs.get(key),setItem:(key,val)=>prefs.set(key,val)},
+  location,history:{replaceState:(_,__,url)=>{location.href=url.href;}},
+  console,URL,clearTimeout,setTimeout,navigator:{}
+});
+vm.runInContext(['places.js','map-data.js','i18n.js','graph.js','app.js'].map(read).join('\n'),ctx);
+const state=()=>vm.runInContext('({floor:floor.id,active:active?.id,origin:origin?.id,manual:manualOrigin?.id,scale,language})',ctx);
+const event=(target)=>({target,preventDefault(){}});
+const clickMap=id=>{
+  const target=els['map-labels'].children.find(e=>e.dataset.place===id);
+  assert.ok(target,'room hit target '+id);
+  els['map-labels'].listeners.click(event(target));
+};
+assert.equal(state().floor,'b1');
+clickMap('b1-mm7');assert.equal(state().active,'b1-mm7');assert.equal(state().origin,'b1-main');
+assert.ok(els.route.children.length>0 || els['route-steps'].children.length>0);
+els['origin-select'].listeners.change({target:{value:'a-ground-entrance-lby'}});
+assert.equal(state().origin,'a-ground-entrance-lby');assert.equal(state().manual,'a-ground-entrance-lby');
+assert.ok(els['route-steps'].children.some(e=>/bridge/i.test(e.textContent)));
+els['origin-select'].listeners.change({target:{value:''}});
+assert.equal(state().origin,'b1-main');assert.equal(state().manual,undefined);
+els.blocks.listeners.click(event(els.blocks.children[0]));els.levels.listeners.click(event(els.levels.children[0]));
+clickMap('a-ground-bilik-kuliah-1');assert.equal(state().origin,'a-ground-entrance-lby');
+els['language-toggle'].listeners.click();assert.equal(state().language,'ms');assert.equal(prefs.get('um-nav-language'),'ms');
+assert.ok(els.selected.textContent.includes('Bilik Kuliah'));
+assert.ok(els['origin-hint'].textContent.includes('Pintu Masuk Utama Blok A'));
+assert.ok(els['route-steps'].children.some(e=>/Ikuti/i.test(e.textContent)));
+els['language-toggle'].listeners.click();assert.equal(state().language,'en');
+els.viewport.listeners.wheel({deltaY:-300,deltaMode:0,clientX:150,clientY:150,preventDefault(){}});
+assert.ok(state().scale>1);els.fit.onclick();assert.equal(state().scale,1);
+const touch=(id,x,y)=>({pointerId:id,pointerType:'touch',clientX:x,clientY:y});
+els.viewport.listeners.pointerdown(touch(1,100,100));
+els.viewport.listeners.pointerdown(touch(2,200,100));
+els.viewport.listeners.pointermove(touch(2,250,100));
+assert.ok(state().scale>1,'pinch zoom');
+els.viewport.listeners.pointerup(touch(1,100,100));els.viewport.listeners.pointerup(touch(2,250,100));
+els.fit.onclick();assert.equal(state().scale,1);
+els.search.value='Robotics Lab';els.search.listeners.input();assert.ok(els.results.children.length>0);
+els.search.value='Makmal Robotik';els.search.listeners.input();assert.ok(els.results.children.length>0);
+els.scan.onclick();assert.equal(els.scanner.open,true);
+els.checkpoint.value='b1-main';els['checkpoint-form'].listeners.submit({preventDefault(){}});
+assert.equal(state().origin,'b1-main');assert.equal(els.scanner.open,false);
+els['clear-route'].onclick();assert.equal(state().active,undefined);assert.equal(state().origin,'b1-main');
+console.log('PASS: map click, automatic block entrance, explicit start, bridge route, bilingual labels and instructions, wheel and pinch zoom, bilingual search, QR code entry, clear destination');
