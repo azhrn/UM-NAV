@@ -6,9 +6,9 @@ const site = path.join(__dirname, '../site');
 const read = file => fs.readFileSync(path.join(site, file), 'utf8');
 const app = read('app.js');
 const context = vm.createContext({document:{getElementById:()=>({})},console, URL});
-vm.runInContext(read('places.js')+'\n'+read('graph.js')+'\n'+app.slice(0,app.indexOf('function renderRoute(')), context);
-const {floors,places,roomApproaches,routingGraph,shortestPath,searchable,normalize} =
-  vm.runInContext('({floors,places,roomApproaches,routingGraph,shortestPath,searchable,normalize})',context);
+vm.runInContext(read('places.js')+'\n'+read('map-data.js')+'\n'+read('i18n.js')+'\n'+read('graph.js')+'\n'+app.slice(0,app.indexOf('function renderRoute(')), context);
+const {floors,places,roomApproaches,routingGraph,shortestPath,searchable,normalize,defaultOrigin,mapLabels} =
+  vm.runInContext('({floors,places,roomApproaches,routingGraph,shortestPath,searchable,normalize,defaultOrigin,mapLabels})',context);
 const entries = ['a-ground-entrance-lby','b1-main'];
 const priorities = Object.keys(roomApproaches).filter(id=>!entries.includes(id));
 assert.equal(priorities.length,28);
@@ -16,6 +16,8 @@ assert.equal(new Set(places.map(p=>p.id)).size,places.length);
 for(const floor of floors){
   const viewBox = read(floor.map).match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
   assert.deepEqual(viewBox,[0,0,floor.width,floor.height]);
+  assert.equal(read(floor.map.replace('.svg','.geometry.svg')).match(/viewBox="([^"]+)"/)[1],viewBox.join(' '));
+  assert.ok(mapLabels[floor.id].length > 10);
 }
 for(const node of routingGraph.nodes.values()){
   const floor = floors.find(f=>f.id===node.floor);
@@ -29,6 +31,17 @@ assert.notEqual(bt2.x,bt4.x);
 for(const query of ['BK1','BK2','CCNA Lab','Surau L','Surau P','Office (Kaunter)','Makmal Robotik','The Cube','Student Lounge','Postgraduate Lounge']){
   assert.ok(places.some(p=>searchable(p).some(s=>normalize(s).includes(normalize(query)))),query);
 }
+for (const [floorId, labels] of Object.entries(mapLabels)) {
+  for (const label of labels) {
+    assert.ok(label.en && label.ms);
+    if (label.id) assert.ok(places.some(p=>p.id===label.id && p.floor===floorId));
+  }
+}
+for (const destination of places.filter(p=>p.floor)) {
+  const block = floors.find(f=>f.id===destination.floor).block;
+  assert.equal(defaultOrigin(destination).id,block==='a'?'a-ground-entrance-lby':'b1-main');
+}
+assert.equal(defaultOrigin(null),null);
 let count=0;
 for(const start of entries)for(const end of priorities){
   const route=shortestPath('place:'+start,'place:'+end);

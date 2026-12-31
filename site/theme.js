@@ -18,7 +18,9 @@
     const button = document.getElementById('theme-toggle');
     if (button) {
       button.setAttribute('aria-pressed', String(dark));
-      button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      button.title = document.documentElement.lang === 'ms'
+        ? (dark ? 'Tukar ke mod cerah' : 'Tukar ke mod gelap')
+        : (dark ? 'Switch to light mode' : 'Switch to dark mode');
       document.getElementById('theme-moon').toggleAttribute('hidden', dark);
       document.getElementById('theme-sun').toggleAttribute('hidden', !dark);
     }
