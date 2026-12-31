@@ -1,0 +1,48 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const site = path.join(__dirname, '../site');
+const read = file => fs.readFileSync(path.join(site, file), 'utf8');
+const app = read('app.js');
+const context = vm.createContext({document:{getElementById:()=>({})},console, URL});
+vm.runInContext(read('places.js')+'\n'+read('graph.js')+'\n'+app.slice(0,app.indexOf('function renderRoute(')), context);
+const {floors,places,roomApproaches,routingGraph,shortestPath,searchable,normalize} =
+  vm.runInContext('({floors,places,roomApproaches,routingGraph,shortestPath,searchable,normalize})',context);
+const entries = ['a-ground-entrance-lby','b1-main'];
+const priorities = Object.keys(roomApproaches).filter(id=>!entries.includes(id));
+assert.equal(priorities.length,28);
+assert.equal(new Set(places.map(p=>p.id)).size,places.length);
+for(const floor of floors){
+  const viewBox = read(floor.map).match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
+  assert.deepEqual(viewBox,[0,0,floor.width,floor.height]);
+}
+for(const node of routingGraph.nodes.values()){
+  const floor = floors.find(f=>f.id===node.floor);
+  assert.ok(floor && node.x>=0 && node.x<=floor.width && node.y>=0 && node.y<=floor.height,node.id);
+}
+for(const code of ['BK1','BK2','DK1','DK2','MM1','MM2','MM3','MM4','MM5','MM6','MM7','MM8','BT1','BT2','BT3','BT4','BT5','ML','CCNA']){
+  assert.equal(places.filter(p=>p.code===code).length,1,code);
+}
+const bt2=places.find(p=>p.code==='BT2'),bt4=places.find(p=>p.code==='BT4');
+assert.notEqual(bt2.x,bt4.x);
+for(const query of ['BK1','BK2','CCNA Lab','Surau L','Surau P','Office (Kaunter)','Makmal Robotik','The Cube','Student Lounge','Postgraduate Lounge']){
+  assert.ok(places.some(p=>searchable(p).some(s=>normalize(s).includes(normalize(query)))),query);
+}
+let count=0;
+for(const start of entries)for(const end of priorities){
+  const route=shortestPath('place:'+start,'place:'+end);
+  assert.ok(route,start+' → '+end);
+  const origin=places.find(p=>p.id===start),dest=places.find(p=>p.id===end);
+  const a=floors.find(f=>f.id===origin.floor),b=floors.find(f=>f.id===dest.floor);
+  const bridges=route.transitions.filter(t=>t.type==='bridge');
+  assert.equal(bridges.length,a.block===b.block?0:1,start+' → '+end);
+  for(const t of bridges)assert.deepEqual([t.from.floor,t.to.floor].sort(),['a-floor1','b-floor2']);
+  count++;
+}
+let roomPairs=0;
+for(const start of priorities)for(const end of priorities)if(start!==end){
+  assert.ok(shortestPath('place:'+start,'place:'+end),start+' → '+end);
+  roomPairs++;
+}
+console.log('PASS: six SVG viewBoxes, unique room IDs/codes, search aliases, graph bounds, '+count+' entrance routes and '+roomPairs+' room-to-room routes; confirmed bridge only.');

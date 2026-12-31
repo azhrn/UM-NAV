@@ -1,127 +1,212 @@
 const navigationGraphData = {
   floors: {
-    'a-ground': {
+    "a-ground": {
       nodes: [
-        ['ag-passage', 425, 70], ['ag-north-west', 260, 190], ['ag-north-center', 425, 190],
-        ['ag-north-east', 580, 190], ['ag-west', 225, 315], ['ag-foyer', 425, 315],
-        ['ag-east', 580, 315], ['ag-south-west', 260, 440], ['ag-south', 425, 440],
-        ['ag-south-east', 580, 440], ['ag-entrance', 425, 515]
+        ["entry", 425, 572],
+        ["south", 425, 495],
+        ["left-south", 344, 495],
+        ["left-mid", 344, 390],
+        ["foyer", 425, 345],
+        ["right-mid", 501, 390],
+        ["right-south", 501, 495],
+        ["north", 425, 290],
+        ["west", 173, 290],
+        ["east", 662, 290],
+        ["central", 425, 478]
       ],
       paths: [
-        ['ag-passage', 'ag-north-center'],
-        ['ag-north-west', 'ag-north-center', 'ag-north-east'],
-        ['ag-north-west', 'ag-west', 'ag-foyer', 'ag-east', 'ag-north-east'],
-        ['ag-west', 'ag-south-west', 'ag-south', 'ag-entrance'],
-        ['ag-foyer', 'ag-south', 'ag-south-east', 'ag-east']
+        ["entry", "south", "left-south", "left-mid", "foyer", "right-mid", "right-south", "south"],
+        ["foyer", "north", "west"],
+        ["north", "east"],
+        ["south", "central"]
       ]
     },
-    'a-floor1': {
+    "a-floor1": {
       nodes: [
-        ['a1-north-west', 260, 165], ['a1-north', 430, 165], ['a1-north-east', 530, 165],
-        ['a1-east', 530, 280], ['a1-south-east', 530, 410], ['a1-south', 430, 420],
-        ['a1-south-west', 260, 420], ['a1-west', 250, 280]
+        ["bridge", 169, 215],
+        ["west", 205, 215],
+        ["nw", 332, 185],
+        ["n", 440, 185],
+        ["ne", 547, 185],
+        ["e", 547, 300],
+        ["se", 547, 420],
+        ["s", 440, 420],
+        ["sw", 332, 420],
+        ["w", 332, 300],
+        ["west-stair", 205, 260],
+        ["east-stair", 680, 215],
+        ["nw-turn", 332, 215],
+        ["ne-turn", 547, 213]
       ],
       paths: [
-        ['a1-north-west', 'a1-north', 'a1-north-east', 'a1-east', 'a1-south-east',
-          'a1-south', 'a1-south-west', 'a1-west', 'a1-north-west']
+        ["bridge", "west", "nw-turn", "nw", "n", "ne", "ne-turn", "e", "se", "s", "sw", "w", "nw-turn"],
+        ["west", "west-stair"],
+        ["ne-turn", "east-stair"]
       ]
     },
-    'a-floor2': {
+    "a-floor2": {
       nodes: [
-        ['a2-north-west', 150, 105], ['a2-north', 275, 100], ['a2-north-east', 430, 105],
-        ['a2-east', 455, 235], ['a2-south-east', 430, 390], ['a2-south', 275, 410],
-        ['a2-south-west', 140, 390], ['a2-west', 135, 235]
+        ["west-stair", 49, 233],
+        ["w", 160, 232],
+        ["nw", 160, 70],
+        ["n", 270, 70],
+        ["ne", 425, 70],
+        ["e", 355, 195],
+        ["se", 355, 391],
+        ["s", 256, 391],
+        ["sw", 160, 391],
+        ["southwest", 165, 420],
+        ["east-stair", 465, 231],
+        ["west-turn", 55, 190],
+        ["west-turn2", 160, 190]
       ],
       paths: [
-        ['a2-north-west', 'a2-north', 'a2-north-east', 'a2-east', 'a2-south-east',
-          'a2-south', 'a2-south-west', 'a2-west', 'a2-north-west']
+        ["west-stair", "west-turn", "west-turn2", "w", "sw", "s", "se", "e"],
+        ["west-turn2", "nw", "n", "ne"],
+        ["sw", "southwest"]
       ]
     },
-    'b-ground': {
+    "b-ground": {
       nodes: [
-        ['bg-north-west', 235, 95], ['bg-north', 350, 70], ['bg-north-east', 440, 100],
-        ['bg-east-upper', 530, 160], ['bg-east', 550, 280], ['bg-lobby', 540, 350],
-        ['bg-east-lower', 480, 440], ['bg-south', 340, 520], ['bg-south-west', 220, 450],
-        ['bg-west', 130, 310], ['bg-west-upper', 150, 180], ['bg-core', 350, 310]
+        ["main", 528, 350],
+        ["south", 480, 350],
+        ["foyer", 461, 300],
+        ["central", 355, 300],
+        ["nmid", 355, 145],
+        ["north", 355, 52],
+        ["top", 430, 52],
+        ["top-right", 550, 52],
+        ["east", 575, 195],
+        ["east-south", 575, 300],
+        ["south-spine", 355, 440],
+        ["south-exit", 355, 565],
+        ["arc-0", 339.7, 19.4],
+        ["arc-1", 250.7, 33.5],
+        ["arc-2", 170.42, 74.4],
+        ["arc-3", 106.7, 138.12],
+        ["arc-4", 65.8, 218.4],
+        ["arc-5", 51.7, 307.4],
+        ["arc-6", 65.8, 396.4],
+        ["arc-7", 106.7, 476.68],
+        ["arc-8", 170.42, 540.4],
+        ["arc-9", 250.7, 581.3],
+        ["arc-10", 339.7, 595.4],
+        ["arc-mid-1", 294.65, 22.95],
+        ["arc-mid-2", 208.95, 50.79],
+        ["arc-mid-3", 136.05, 103.75],
+        ["arc-mid-4", 83.09, 176.65],
+        ["arc-mid-5", 55.25, 262.35],
+        ["arc-mid-6", 55.25, 352.45],
+        ["arc-mid-7", 83.09, 438.15],
+        ["arc-mid-8", 136.05, 511.05],
+        ["arc-mid-9", 208.95, 564.01],
+        ["arc-mid-10", 294.65, 591.85]
       ],
       paths: [
-        ['bg-north', 'bg-north-east', 'bg-east-upper', 'bg-east', 'bg-lobby',
-          'bg-east-lower', 'bg-south', 'bg-south-west', 'bg-west', 'bg-west-upper',
-          'bg-north-west', 'bg-north'],
-        ['bg-north', 'bg-core', 'bg-lobby'],
-        ['bg-west', 'bg-core', 'bg-east']
+        ["main", "south", "foyer", "central", "nmid", "north", "top", "top-right"],
+        ["central", "south-spine", "south-exit", "arc-10"],
+        ["north", "arc-0", "arc-mid-1", "arc-1", "arc-mid-2", "arc-2", "arc-mid-3", "arc-3", "arc-mid-4", "arc-4", "arc-mid-5", "arc-5", "arc-mid-6", "arc-6", "arc-mid-7", "arc-7", "arc-mid-8", "arc-8", "arc-mid-9", "arc-9", "arc-mid-10", "arc-10"],
+        ["main", "east-south", "east"]
       ]
     },
-    b1: {
+    "b1": {
       nodes: [
-        ['b1-north-west', 235, 95], ['b1-north', 350, 70], ['b1-north-east', 440, 100],
-        ['b1-east-upper', 530, 160], ['b1-east', 550, 280], ['b1-lobby', 540, 350],
-        ['b1-east-lower', 480, 440], ['b1-south', 340, 520], ['b1-south-west', 220, 450],
-        ['b1-west', 130, 310], ['b1-west-upper', 150, 180], ['b1-core', 350, 310]
+        ["north", 355, 55],
+        ["north-right", 575, 55],
+        ["east", 575, 195],
+        ["east-lower", 575, 300],
+        ["south", 485, 300],
+        ["south-west", 355, 300],
+        ["west", 355, 145],
+        ["south-spine", 355, 440],
+        ["south-exit", 355, 553],
+        ["arc-0", 339.7, 19.4],
+        ["arc-1", 250.7, 33.5],
+        ["arc-2", 170.42, 74.4],
+        ["arc-3", 106.7, 138.12],
+        ["arc-4", 65.8, 218.4],
+        ["arc-5", 51.7, 307.4],
+        ["arc-6", 65.8, 396.4],
+        ["arc-7", 106.7, 476.68],
+        ["arc-8", 170.42, 540.4],
+        ["arc-9", 250.7, 581.3],
+        ["arc-10", 339.7, 595.4],
+        ["arc-mid-1", 294.65, 22.95],
+        ["arc-mid-2", 208.95, 50.79],
+        ["arc-mid-3", 136.05, 103.75],
+        ["arc-mid-4", 83.09, 176.65],
+        ["arc-mid-5", 55.25, 262.35],
+        ["arc-mid-6", 55.25, 352.45],
+        ["arc-mid-7", 83.09, 438.15],
+        ["arc-mid-8", 136.05, 511.05],
+        ["arc-mid-9", 208.95, 564.01],
+        ["arc-mid-10", 294.65, 591.85]
       ],
       paths: [
-        ['b1-north', 'b1-north-east', 'b1-east-upper', 'b1-east', 'b1-lobby',
-          'b1-east-lower', 'b1-south', 'b1-south-west', 'b1-west', 'b1-west-upper',
-          'b1-north-west', 'b1-north'],
-        ['b1-north', 'b1-core', 'b1-lobby'],
-        ['b1-west', 'b1-core', 'b1-east']
+        ["north", "north-right", "east", "east-lower", "south", "south-west", "west", "north"],
+        ["south-west", "south-spine", "south-exit", "arc-10"],
+        ["north", "arc-0", "arc-mid-1", "arc-1", "arc-mid-2", "arc-2", "arc-mid-3", "arc-3", "arc-mid-4", "arc-4", "arc-mid-5", "arc-5", "arc-mid-6", "arc-6", "arc-mid-7", "arc-7", "arc-mid-8", "arc-8", "arc-mid-9", "arc-9", "arc-mid-10", "arc-10"]
       ]
     },
-    'b-floor2': {
+    "b-floor2": {
       nodes: [
-        ['b2-north-west', 220, 90], ['b2-north', 315, 80], ['b2-north-east', 445, 105],
-        ['b2-east-upper', 550, 160], ['b2-east', 570, 285], ['b2-lobby', 540, 360],
-        ['b2-east-lower', 470, 450], ['b2-south', 315, 520], ['b2-south-west', 210, 450],
-        ['b2-west', 125, 310], ['b2-west-upper', 145, 180], ['b2-core', 320, 310]
+        ["north", 307, 57],
+        ["north-right", 520, 57],
+        ["east", 520, 178],
+        ["east-lower", 520, 305],
+        ["south", 355, 305],
+        ["west", 307, 220],
+        ["west-upper", 307, 120],
+        ["south-spine", 307, 440],
+        ["south-exit", 307, 553],
+        ["bridge", 593, 178]
       ],
       paths: [
-        ['b2-north', 'b2-north-east', 'b2-east-upper', 'b2-east', 'b2-lobby',
-          'b2-east-lower', 'b2-south', 'b2-south-west', 'b2-west', 'b2-west-upper',
-          'b2-north-west', 'b2-north'],
-        ['b2-north', 'b2-core', 'b2-lobby'],
-        ['b2-west', 'b2-core', 'b2-east']
+        ["north", "north-right", "east", "east-lower", "south", "west", "west-upper", "north"],
+        ["west", "south-spine", "south-exit"],
+        ["east", "bridge"]
       ]
     }
   },
   connectors: [
-    { id: 'ag-stair-west', floor: 'a-ground', x: 160.548, y: 328.27, type: 'stairs', label: 'West stairs' },
-    { id: 'ag-stair-center', floor: 'a-ground', x: 423.43, y: 444.03, type: 'stairs', label: 'Central stairs' },
-    { id: 'ag-stair-east', floor: 'a-ground', x: 673.865, y: 329.964, type: 'stairs', label: 'East stairs' },
-    { id: 'ag-exit-block-b', floor: 'a-ground', x: 173.5, y: 288.5, type: 'public exit', label: 'Block B public exit' },
-    { id: 'ag-exit-east', floor: 'a-ground', x: 662, y: 289.5, type: 'public exit', label: 'East public exit' },
-    { id: 'ag-exit-south', floor: 'a-ground', x: 425.128, y: 527.728, type: 'public exit', label: 'South public exit' },
+    { id: 'ag-stair-west', approach: 'west', floor: 'a-ground', x: 160.548, y: 328.27, type: 'stairs', label: 'West stairs' },
+    { id: 'ag-stair-center', approach: 'central', floor: 'a-ground', x: 423.43, y: 444.03, type: 'stairs', label: 'Central stairs' },
+    { id: 'ag-stair-east', approach: 'east', floor: 'a-ground', x: 673.865, y: 329.964, type: 'stairs', label: 'East stairs' },
+    { id: 'ag-exit-block-b', approach: 'west', floor: 'a-ground', x: 173.5, y: 288.5, type: 'public exit', label: 'Block B public exit' },
+    { id: 'ag-exit-east', approach: 'east', floor: 'a-ground', x: 662, y: 289.5, type: 'public exit', label: 'East public exit' },
+    { id: 'ag-exit-south', approach: 'south', floor: 'a-ground', x: 425.128, y: 527.728, type: 'public exit', label: 'South public exit' },
 
-    { id: 'a1-stair-west', floor: 'a-floor1', x: 190.525, y: 258.086, type: 'stairs', label: 'West stairs' },
-    { id: 'a1-stair-center', floor: 'a-floor1', x: 440.973, y: 367.655, type: 'stairs', label: 'Central stairs' },
-    { id: 'a1-stair-east', floor: 'a-floor1', x: 698.204, y: 256.99, type: 'stairs', label: 'East stairs' },
-    { id: 'a1-bridge-exit', floor: 'a-floor1', x: 169.253, y: 214.945, type: 'public exit', label: 'Bridge to Block B' },
+    { id: 'a1-stair-west', approach: 'west-stair', floor: 'a-floor1', x: 190.525, y: 258.086, type: 'stairs', label: 'West stairs' },
+    { id: 'a1-stair-center', approach: 's', floor: 'a-floor1', x: 440.973, y: 367.655, type: 'stairs', label: 'Central stairs' },
+    { id: 'a1-stair-east', approach: 'east-stair', floor: 'a-floor1', x: 698.204, y: 256.99, type: 'stairs', label: 'East stairs' },
+    { id: 'a1-bridge-exit', approach: 'bridge', floor: 'a-floor1', x: 169.253, y: 214.945, type: 'bridge', label: 'Bridge to Block B' },
 
-    { id: 'a2-stair-west', floor: 'a-floor2', x: 26.635, y: 231.5, type: 'stairs', label: 'West stairs' },
-    { id: 'a2-stair-center', floor: 'a-floor2', x: 256.635, y: 342.5, type: 'stairs', label: 'Central stairs' },
-    { id: 'a2-stair-east', floor: 'a-floor2', x: 486.017, y: 231.411, type: 'stairs', label: 'East stairs' },
+    { id: 'a2-stair-west', approach: 'west-stair', floor: 'a-floor2', x: 26.635, y: 231.5, type: 'stairs', label: 'West stairs' },
+    { id: 'a2-stair-center', approach: 's', floor: 'a-floor2', x: 256.635, y: 342.5, type: 'stairs', label: 'Central stairs' },
+    { id: 'a2-stair-east', approach: 'east-stair', floor: 'a-floor2', x: 486.017, y: 231.411, type: 'stairs', label: 'East stairs' },
 
-    { id: 'bg-stair-west', floor: 'b-ground', x: 23.2, y: 312.2, type: 'stairs', label: 'West stairs' },
-    { id: 'bg-stair-north', floor: 'b-ground', x: 351.7, y: 21.4, type: 'stairs', label: 'North stairs' },
-    { id: 'bg-stair-east', floor: 'b-ground', x: 620.7, y: 204.4, type: 'stairs', label: 'East stairs' },
-    { id: 'bg-stair-center', floor: 'b-ground', x: 432, y: 347, type: 'stairs', label: 'Central stairs' },
-    { id: 'bg-lift', floor: 'b-ground', x: 380.7, y: 450.9, type: 'lift', label: 'Lift' },
-    { id: 'bg-exit-north', floor: 'b-ground', x: 373.7, y: 6.4, type: 'public exit', label: 'North public exit' },
-    { id: 'bg-exit-south', floor: 'b-ground', x: 354.7, y: 565.775, type: 'public exit', label: 'South public exit' },
-    { id: 'bg-exit-main', floor: 'b-ground', x: 527.7, y: 362.4, type: 'public exit', label: 'Main Entrance' },
-    { id: 'bg-exit-east', floor: 'b-ground', x: 637.7, y: 172.4, type: 'public exit', label: 'East public exit' },
+    { id: 'bg-stair-west', approach: 'arc-5', floor: 'b-ground', x: 23.2, y: 312.2, type: 'stairs', label: 'West stairs' },
+    { id: 'bg-stair-north', approach: 'north', floor: 'b-ground', x: 351.7, y: 21.4, type: 'stairs', label: 'North stairs' },
+    { id: 'bg-stair-east', approach: 'east', floor: 'b-ground', x: 620.7, y: 204.4, type: 'stairs', label: 'East stairs' },
+    { id: 'bg-stair-center', approach: 'foyer', floor: 'b-ground', x: 432, y: 347, type: 'stairs', label: 'Central stairs' },
+    { id: 'bg-lift', approach: 'south-spine', floor: 'b-ground', x: 380.7, y: 450.9, type: 'lift', label: 'Lift' },
+    { id: 'bg-exit-north', approach: 'north', floor: 'b-ground', x: 373.7, y: 6.4, type: 'public exit', label: 'North public exit' },
+    { id: 'bg-exit-south', approach: 'south-exit', floor: 'b-ground', x: 354.7, y: 565.775, type: 'public exit', label: 'South public exit' },
+    { id: 'bg-exit-main', approach: 'main', floor: 'b-ground', x: 527.7, y: 362.4, type: 'public exit', label: 'Main Entrance' },
+    { id: 'bg-exit-east', approach: 'east', floor: 'b-ground', x: 637.7, y: 172.4, type: 'public exit', label: 'East public exit' },
 
-    { id: 'b1-stair-west', floor: 'b1', x: 22.575, y: 312.329, type: 'stairs', label: 'West stairs' },
-    { id: 'b1-stair-north', floor: 'b1', x: 351.7, y: 21.4, type: 'stairs', label: 'North stairs' },
-    { id: 'b1-stair-east', floor: 'b1', x: 621.2, y: 204.4, type: 'stairs', label: 'East stairs' },
-    { id: 'b1-stair-center', floor: 'b1', x: 432, y: 347, type: 'stairs', label: 'Central stairs' },
-    { id: 'b1-stair-south', floor: 'b1', x: 354.242, y: 550.053, type: 'stairs', label: 'South stairs' },
-    { id: 'b1-lift', floor: 'b1', x: 379.7, y: 452.9, type: 'lift', label: 'Lift' },
+    { id: 'b1-stair-west', approach: 'arc-5', floor: 'b1', x: 22.575, y: 312.329, type: 'stairs', label: 'West stairs' },
+    { id: 'b1-stair-north', approach: 'north', floor: 'b1', x: 351.7, y: 21.4, type: 'stairs', label: 'North stairs' },
+    { id: 'b1-stair-east', approach: 'east', floor: 'b1', x: 621.2, y: 204.4, type: 'stairs', label: 'East stairs' },
+    { id: 'b1-stair-center', approach: 'south', floor: 'b1', x: 432, y: 347, type: 'stairs', label: 'Central stairs' },
+    { id: 'b1-stair-south', approach: 'south-exit', floor: 'b1', x: 354.242, y: 550.053, type: 'stairs', label: 'South stairs' },
+    { id: 'b1-lift', approach: 'south-spine', floor: 'b1', x: 379.7, y: 452.9, type: 'lift', label: 'Lift' },
 
-    { id: 'b2-stair-north', floor: 'b-floor2', x: 306.8, y: 23.912, type: 'stairs', label: 'North stairs' },
-    { id: 'b2-stair-east', floor: 'b-floor2', x: 576.3, y: 206.912, type: 'stairs', label: 'East stairs' },
-    { id: 'b2-stair-south', floor: 'b-floor2', x: 310.3, y: 553.912, type: 'stairs', label: 'South stairs' },
-    { id: 'b2-lift', floor: 'b-floor2', x: 335.8, y: 453.912, type: 'lift', label: 'Lift' },
-    { id: 'b2-bridge-a', floor: 'b-floor2', x: 592.8, y: 178.912, type: 'bridge', label: 'Bridge to Block A' }
+    { id: 'b2-stair-north', approach: 'north', floor: 'b-floor2', x: 306.8, y: 23.912, type: 'stairs', label: 'North stairs' },
+    { id: 'b2-stair-east', approach: 'east', floor: 'b-floor2', x: 576.3, y: 206.912, type: 'stairs', label: 'East stairs' },
+    { id: 'b2-stair-south', approach: 'south-exit', floor: 'b-floor2', x: 310.3, y: 553.912, type: 'stairs', label: 'South stairs' },
+    { id: 'b2-lift', approach: 'south-spine', floor: 'b-floor2', x: 335.8, y: 453.912, type: 'lift', label: 'Lift' },
+    { id: 'b2-bridge-a', approach: 'bridge', floor: 'b-floor2', x: 592.8, y: 178.912, type: 'bridge', label: 'Bridge to Block A' }
   ],
   transitions: [
     { from: 'ag-stair-west', to: 'a1-stair-west', type: 'stairs', label: 'West stairs', weight: 40 },
@@ -129,7 +214,6 @@ const navigationGraphData = {
     { from: 'ag-stair-center', to: 'a1-stair-center', type: 'stairs', label: 'Central stairs', weight: 40 },
     { from: 'a1-stair-center', to: 'a2-stair-center', type: 'stairs', label: 'Central stairs', weight: 40 },
     { from: 'ag-stair-east', to: 'a1-stair-east', type: 'stairs', label: 'East stairs', weight: 40 },
-    { from: 'a1-stair-east', to: 'a2-stair-east', type: 'stairs', label: 'East stairs', weight: 40 },
 
     { from: 'bg-stair-west', to: 'b1-stair-west', type: 'stairs', label: 'West stairs', weight: 40 },
     { from: 'bg-stair-north', to: 'b1-stair-north', type: 'stairs', label: 'North stairs', weight: 40 },
@@ -141,6 +225,160 @@ const navigationGraphData = {
 
     { from: 'bg-lift', to: 'b1-lift', type: 'lift', label: 'Lift', weight: 30 },
     { from: 'b1-lift', to: 'b2-lift', type: 'lift', label: 'Lift', weight: 30 },
-    { from: 'ag-exit-block-b', to: 'b2-bridge-a', type: 'bridge', label: 'Block B bridge', weight: 25 }
+    { from: 'a1-bridge-exit', to: 'b2-bridge-a', type: 'bridge', label: 'Block B bridge', weight: 25 }
+  ]
+};
+
+// Priority room approaches: corridor-side estimates, not surveyed doors.
+const roomApproaches = {
+  "a-ground-entrance-lby": [
+    "entry",
+    425,
+    572
+  ],
+  "a-ground-bilik-kuliah-1": [
+    "left-mid",
+    344,
+    388
+  ],
+  "a-ground-the-cube": [
+    "right-mid",
+    501,
+    386
+  ],
+  "a-ground-kaunter": [
+    "north",
+    425,
+    290
+  ],
+  "a1-makmal-ccna": [
+    "nw-turn",
+    317,
+    215
+  ],
+  "a1-mm2": [
+    "n",
+    393,
+    185
+  ],
+  "a1-makmal-lanjutan": [
+    "n",
+    485,
+    185
+  ],
+  "a1-mm1": [
+    "ne-turn",
+    560,
+    213
+  ],
+  "a1-postgraduate-lounge": [
+    "w",
+    332,
+    354
+  ],
+  "a1-surau-perempuan": [
+    "sw",
+    332,
+    420
+  ],
+  "a2-makmal-robotik": [
+    "w",
+    160,
+    240
+  ],
+  "a2-surau-lelaki": [
+    "southwest",
+    165,
+    420
+  ],
+  "a2-bilik-kuliah-2": [
+    "se",
+    355,
+    410
+  ],
+  "b1-main": [
+    "main",
+    528,
+    350
+  ],
+  "b1-dk1": [
+    "south-spine",
+    355,
+    432
+  ],
+  "b1-dk2": [
+    "nmid",
+    355,
+    228
+  ],
+  "b1-mm3": [
+    "arc-4",
+    76,
+    191
+  ],
+  "b-ground-mm4": [
+    "arc-1",
+    260,
+    31
+  ],
+  "b1-mm5": [
+    "top",
+    486,
+    52
+  ],
+  "b1-mm6": [
+    "east",
+    575,
+    155
+  ],
+  "b-ground-bt1": [
+    "arc-10",
+    315,
+    590
+  ],
+  "b1-bt2": [
+    "arc-9",
+    255,
+    577
+  ],
+  "b1-bt3": [
+    "arc-8",
+    180,
+    534
+  ],
+  "b-ground-bt4": [
+    "arc-7",
+    110,
+    474
+  ],
+  "b1-bt5": [
+    "arc-6",
+    68,
+    399
+  ],
+  "b1-mm7": [
+    "east",
+    575,
+    120
+  ],
+  "b1-mm8": [
+    "north-right",
+    565,
+    55
+  ],
+  "b1-student-lounge": [
+    "west",
+    355,
+    222
+  ],
+  "b2-makmal-stroustrup-1": [
+    "south",
+    380,
+    305
+  ],
+  "b2-makmal-stroustrup-2": [
+    "west-upper",
+    307,
+    143
   ]
 };

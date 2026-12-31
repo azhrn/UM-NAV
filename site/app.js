@@ -23,6 +23,10 @@ let stream = null;
 let scanSession = 0;
 let scanTimer;
 
+function searchable(place) {
+  return [place.code, place.name, ...(place.aliases || [])];
+}
+
 function normalize(value) {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -65,7 +69,7 @@ function renderResults() {
   const showResults = query || filter !== 'all';
   const matches = showResults ? places.filter(place =>
     (filter === 'all' || category(place) === filter) &&
-    [place.code, place.name].some(value => normalize(value).includes(query))
+    searchable(place).some(value => normalize(value).includes(query))
   ) : [];
   el('results-status').textContent = !showResults ? '' : matches.length
     ? `${matches.length} ${matches.length === 1 ? 'place' : 'places'} found`
@@ -95,8 +99,6 @@ function euclidean(a, b) {
 function buildRoutingGraph() {
   const nodes = new Map();
   const edges = new Map();
-  const corridorNodes = new Map();
-  const connectorsByFloor = new Map(floors.map(item => [item.id, []]));
   const addNode = node => {
     if (nodes.has(node.id)) throw new Error(`Duplicate route node: ${node.id}`);
     nodes.set(node.id, node);
@@ -117,7 +119,6 @@ function buildRoutingGraph() {
       addNode(node);
       localNodes.set(id, node);
     }
-    corridorNodes.set(floorId, [...localNodes.values()]);
     for (const path of graph.paths) {
       for (let index = 1; index < path.length; index++) {
         const from = localNodes.get(path[index - 1]);
@@ -130,20 +131,22 @@ function buildRoutingGraph() {
 
   for (const connector of navigationGraphData.connectors) {
     addNode({ ...connector, kind: 'connector' });
-    connectorsByFloor.get(connector.floor).push(connector);
-    const nearest = corridorNodes.get(connector.floor)
-      .reduce((best, node) => euclidean(connector, node) < euclidean(connector, best) ? node : best);
-    addEdge(connector.id, nearest.id, euclidean(connector, nearest));
+    const approach = nodes.get(`${connector.floor}:corridor:${connector.approach}`);
+    if (!approach) throw new Error(`Missing connector approach: ${connector.id}`);
+    // Transition markers use the corridor-side approach rather than drawing into a stair core.
+    nodes.set(connector.id, { ...connector, x: approach.x, y: approach.y, kind: 'connector' });
+    addEdge(connector.id, approach.id, 0);
   }
 
   for (const place of places.filter(hasMapPosition)) {
-    const placeNode = { id: `place:${place.id}`, floor: place.floor, x: place.x, y: place.y, kind: 'place', place };
+    const approachData = roomApproaches[place.id];
+    if (!approachData) continue;
+    const [approachId, x, y] = approachData;
+    const approach = nodes.get(`${place.floor}:corridor:${approachId}`);
+    if (!approach) throw new Error(`Missing room approach: ${place.id}`);
+    const placeNode = { id: `place:${place.id}`, floor: place.floor, x, y, kind: 'place', place };
     addNode(placeNode);
-    const candidates = [...corridorNodes.get(place.floor), ...connectorsByFloor.get(place.floor)];
-    const nearest = candidates.reduce((best, node) =>
-      euclidean(placeNode, node) < euclidean(placeNode, best) ? node : best
-    );
-    addEdge(placeNode.id, nearest.id, euclidean(placeNode, nearest));
+    addEdge(placeNode.id, approach.id, euclidean(placeNode, approach));
   }
 
   for (const transition of navigationGraphData.transitions) {
@@ -247,7 +250,7 @@ function renderRouteSteps(route) {
     list.append(item);
   };
   if (!route.transitions.length) {
-    addStep(`Follow the highlighted route to ${active.name} on ${floor.name}.`);
+    addStep(`Follow the highlighted route to ${active.name} on ${floors.find(item => item.id === active.floor).name}.`);
   } else {
     let currentFloor = origin.floor;
     for (const transition of route.transitions) {
@@ -274,14 +277,14 @@ function renderCheckpointPicker() {
   });
   const matches = places.filter(place => {
     const floorName = floors.find(item => item.id === place.floor)?.name || 'unassigned';
-    return [place.code, place.name, place.id, floorName]
+    return [...searchable(place), place.id, floorName]
       .some(value => normalize(value).includes(query));
   });
   container.replaceChildren();
 
   for (const placeFloor of floors) {
     const entries = matches.filter(place =>
-      place.floor === placeFloor.id && checkpoints.has(place.id)
+      place.floor === placeFloor.id && checkpoints.has(place.id) && roomApproaches[place.id]
     );
     if (!entries.length) continue;
 
@@ -306,12 +309,12 @@ function renderCheckpointPicker() {
     container.append(group);
   }
 
-  const unassigned = matches.filter(place => !checkpoints.has(place.id));
+  const unassigned = matches.filter(place => !checkpoints.has(place.id) || !roomApproaches[place.id]);
   if (unassigned.length) {
     const group = document.createElement('section');
     group.className = 'checkpoint-group';
     const heading = document.createElement('h3');
-    heading.textContent = 'Unassigned · location unverified';
+    heading.textContent = 'Routing not yet available';
     group.append(heading);
     for (const place of unassigned) {
       const button = document.createElement('button');
@@ -321,7 +324,7 @@ function renderCheckpointPicker() {
       const name = document.createElement('span');
       name.textContent = place.name;
       const status = document.createElement('small');
-      status.textContent = `${place.id} · Unverified`;
+      status.textContent = `${place.id} · Route unavailable`;
       button.append(name, status);
       group.append(button);
     }
@@ -374,7 +377,7 @@ function renderLocation() {
     } else {
       const route = shortestPath(`place:${origin.id}`, `place:${active.id}`);
       if (!route) {
-        guidance = 'No connected path exists; one or more room entrances or floor connectors may be unlinked.';
+        guidance = 'Route unavailable for this location. Choose a main entrance or a supported priority room.';
       } else {
         renderRoute(route);
         renderRouteSteps(route);
@@ -389,13 +392,13 @@ function renderLocation() {
           : onRouteFloor
             ? `Showing the ${floor.name} route.`
             : `No segment is on ${floor.name}; switch to the route floor to preview it.`;
-        guidance = `Route found · approximately ${Math.round(route.distance)} map units. ${preview}`;
+        guidance = `Approximate route · room door positions and walking distances are not verified. ${preview}`;
       }
     }
     status.textContent = `Starting point · ${origin.name}${originFloor ? ` (${originFloor.name})` : ''}. ${guidance}`;
   } else {
     status.textContent = active
-      ? 'Room floor and map position pending verification. Scan a location QR to set your starting point.'
+      ? (hasMapPosition(active) ? 'Room located. Choose a starting point to preview an approximate route.' : 'Room floor and map position pending verification.')
       : 'Select a room to see its location.';
   }
 }
@@ -470,6 +473,9 @@ function checkpointLookup(value) {
 
 function setOrigin(place) {
   origin = place;
+  const url = new URL(location.href);
+  url.searchParams.set('checkpoint', place.id);
+  history.replaceState(null, '', url);
   const checkpointFloor = floors.find(item => item.id === place.floor);
   if (checkpointFloor) {
     floor = checkpointFloor;

@@ -33,3 +33,22 @@ The pilot accepts the example checkpoint codes `b1-main` (Main Entrance) and `b1
 In-app scanning needs camera permission, a secure context such as HTTPS or localhost, and a browser with QR support through `BarcodeDetector`. Visitors can use the printed code or their phone camera when in-app scanning is unavailable. A scan records a fixed checkpoint and scanning again updates it.
 
 Select MM5 and set the starting point to `b1-main` to preview the dotted path. The path is illustrative and needs on-site verification before use as walking directions. Other checkpoint and destination pairs show the map markers where applicable and explain that a route preview is unavailable.
+
+## Six-floor migration validation
+
+The six existing SVG exports are retained: direct vector comparison with the newer
+blueprints found the same room geometry after per-floor translation (with additional
+title paths and small stroke/export differences in the newer exports). Marker coordinates
+remain in the current individual SVG viewBoxes.
+
+The routing MVP supports both main entrances and the 28 priority destinations. Search
+and browsing still include the broader directory. The inter-block bridge is connected
+only between Block A Floor 1 and Block B Floor 2. Room approaches are manually estimated
+corridor-side locations, not surveyed doors. Do not treat the resulting routes as verified
+walking instructions until the faculty has walked them. Other room routes are unavailable
+rather than drawn automatically through walls.
+
+Run `node tests/navigation.test.cjs` (Node.js required). This checks all six SVG viewBoxes,
+room codes and search aliases, 56 entrance-to-destination and 756 room-to-room paths,
+graph coordinate bounds, and the bridge floor connection. It does not verify on-site
+door positions, corridor access, accessibility, or Netlify preview deployment.
