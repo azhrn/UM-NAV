@@ -183,3 +183,10 @@ dialog p { margin: .65rem 0; }
   .header-actions { gap: .25rem; }
   .brand { flex-shrink: 0; }
 }
+
+/* Keep intrinsic SVG and switcher widths from expanding the mobile page. */
+main, .map-section { grid-template-columns: minmax(0, 1fr); }
+.map-panel, #viewport { min-width: 0; }
+@media (min-width: 760px) {
+  main { grid-template-columns: 320px minmax(0, 1fr); }
+}
