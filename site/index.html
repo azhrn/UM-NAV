@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff7ef">
+  <meta name="theme-color" content="#111923">
   <title>UM-NAV · Campus wayfinding</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="places.js"></script>
+  <script defer src="graph.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -39,11 +40,23 @@
     <section class="map-section" aria-labelledby="floor">
       <div class="map-panel">
         <h2 id="floor"></h2>
-        <div id="viewport" tabindex="0" aria-label="Floor plan. Scroll to pan.">
+        <div class="map-switchers">
+          <div id="blocks" class="switcher" role="group" aria-label="Select block">
+            <button type="button" data-block="a" aria-pressed="false">Block A</button>
+            <button type="button" data-block="b" aria-pressed="true">Block B</button>
+          </div>
+          <div id="levels" class="switcher" role="group" aria-label="Select floor">
+            <button type="button" data-level="ground" aria-pressed="false">Ground</button>
+            <button type="button" data-level="floor1" aria-pressed="true">Floor 1</button>
+            <button type="button" data-level="floor2" aria-pressed="false">Floor 2</button>
+          </div>
+        </div>
+        <div id="viewport" tabindex="0" aria-label="Floor plan. Drag or scroll to pan.">
           <div id="drawing">
             <img id="map" alt="">
             <svg id="route" aria-hidden="true"><polyline class="route-halo"/><polyline class="route-dots"/></svg>
             <span id="origin" hidden aria-hidden="true"></span>
+            <span id="destination" title="Destination" hidden aria-hidden="true">D</span>
             <span id="pin" hidden aria-hidden="true"></span>
           </div>
         </div>
@@ -57,8 +70,12 @@
         <div>
           <h2 id="selected" tabindex="-1">Floor overview</h2>
           <p id="location-status" class="muted" role="status">Select a room to see its location.</p>
+          <ol id="route-steps" class="route-steps" hidden></ol>
         </div>
-        <button id="share" class="primary" hidden>Copy link</button>
+        <div class="room-actions">
+          <button id="clear-route" type="button" aria-label="Clear destination and route; keep starting point" hidden>Clear route</button>
+          <button id="share" class="primary" hidden>Copy link</button>
+        </div>
       </div>
       <small class="map-note">Schematic floor plan. Follow the posted room signs.</small>
     </section>
@@ -76,6 +93,16 @@
     </div>
     <p id="scan-status" class="muted" role="status"></p>
     <button id="start-camera" class="primary">Open camera</button>
+    <section class="checkpoint-picker" aria-labelledby="checkpoint-picker-title">
+      <h3 id="checkpoint-picker-title">Choose a starting point</h3>
+      <div id="checkpoint-modes" class="switcher picker-modes" role="group" aria-label="Choose what to set from the place list">
+        <button type="button" data-picker-mode="origin" aria-pressed="true">Starting point</button>
+        <button type="button" data-picker-mode="destination" aria-pressed="false">Destination</button>
+      </div>
+      <label class="sr-only" for="checkpoint-search">Search checkpoints by room or floor</label>
+      <input type="search" id="checkpoint-search" placeholder="Search mapped rooms or floors" autocomplete="off">
+      <div id="checkpoint-list" class="checkpoint-list" aria-label="Available starting points"></div>
+    </section>
     <form id="checkpoint-form">
       <label for="checkpoint">Or enter the checkpoint code</label>
       <div class="checkpoint-row">

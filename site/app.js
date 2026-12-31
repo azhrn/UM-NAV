@@ -3,12 +3,20 @@ const viewport = el('viewport');
 const drawing = el('drawing');
 const scanner = el('scanner');
 const video = el('video');
-const checkpoints = new Set(['b1-main', 'b1-block-a']);
-const pilotRoute = '694,428 694,404 598,404 598,198 600,104 537,104 537,76';
 
-let floor = floors[0];
+function hasMapPosition(place) {
+  const placeFloor = floors.find(item => item.id === place.floor);
+  return Boolean(placeFloor &&
+    Number.isFinite(place.x) && place.x >= 0 && place.x <= placeFloor.width &&
+    Number.isFinite(place.y) && place.y >= 0 && place.y <= placeFloor.height);
+}
+
+const checkpoints = new Set(places.filter(hasMapPosition).map(place => place.id));
+
+let floor = floors.find(item => item.id === 'b1');
 let active = null;
 let origin = null;
+let checkpointPickerMode = 'origin';
 let filter = 'all';
 let scale = 1;
 let stream = null;
@@ -20,9 +28,9 @@ function normalize(value) {
 }
 
 function category(place) {
-  if (place.code.startsWith('DK')) return 'lecture';
-  if (place.code.startsWith('MM')) return 'lab';
-  if (place.name.endsWith('Toilet')) return 'toilet';
+  if (place.code.startsWith('DK') || /(?:Dewan|Bilik) Kuliah/i.test(place.name)) return 'lecture';
+  if (place.code.startsWith('MM') || /makmal|lab/i.test(place.name)) return 'lab';
+  if (place.name.endsWith('Toilet') || place.name.startsWith('Tandas')) return 'toilet';
   return 'other';
 }
 
@@ -31,10 +39,11 @@ function list(container, entries) {
   for (const place of entries) {
     const button = document.createElement('button');
     if (active === place) button.setAttribute('aria-current', 'true');
-    if (place.code) {
+    const badge = place.id === 'b1-main' ? 'ENT' : place.code;
+    if (badge) {
       const code = document.createElement('span');
       code.className = 'place-code';
-      code.textContent = place.code;
+      code.textContent = badge;
       button.append(code);
     }
     const name = document.createElement('span');
@@ -42,7 +51,7 @@ function list(container, entries) {
     name.textContent = place.name;
     if (floors.length > 1) {
       const level = document.createElement('small');
-      level.textContent = floors.find(item => item.id === place.floor).name;
+      level.textContent = floors.find(item => item.id === place.floor)?.name || 'Floor not verified';
       name.append(level);
     }
     button.append(name);
@@ -66,89 +75,404 @@ function renderResults() {
 
 function renderFloor() {
   el('floor').textContent = floor.name;
+  el('blocks').querySelectorAll('[data-block]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.block === floor.block));
+  });
+  el('levels').querySelectorAll('[data-level]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.level === floor.level));
+  });
   el('map').src = floor.map;
-  el('map').alt = floor.name + ' schematic. Browse places for a list of room names.';
+  el('map').alt = floor.name + ' floor plan. Browse places for available room names.';
   drawing.style.aspectRatio = floor.width + '/' + floor.height;
   el('route').setAttribute('viewBox', `0 0 ${floor.width} ${floor.height}`);
   list(el('directory'), places.filter(place => place.floor === floor.id));
 }
 
+function euclidean(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function buildRoutingGraph() {
+  const nodes = new Map();
+  const edges = new Map();
+  const corridorNodes = new Map();
+  const connectorsByFloor = new Map(floors.map(item => [item.id, []]));
+  const addNode = node => {
+    if (nodes.has(node.id)) throw new Error(`Duplicate route node: ${node.id}`);
+    nodes.set(node.id, node);
+    edges.set(node.id, []);
+  };
+  const addEdge = (fromId, toId, weight, transition = null) => {
+    const edge = { to: toId, weight, transition };
+    const reverse = { to: fromId, weight, transition };
+    edges.get(fromId).push(edge);
+    edges.get(toId).push(reverse);
+  };
+
+  for (const [floorId, graph] of Object.entries(navigationGraphData.floors)) {
+    const localNodes = new Map();
+    for (const [id, x, y] of graph.nodes) {
+      const nodeId = `${floorId}:corridor:${id}`;
+      const node = { id: nodeId, floor: floorId, x, y, kind: 'corridor' };
+      addNode(node);
+      localNodes.set(id, node);
+    }
+    corridorNodes.set(floorId, [...localNodes.values()]);
+    for (const path of graph.paths) {
+      for (let index = 1; index < path.length; index++) {
+        const from = localNodes.get(path[index - 1]);
+        const to = localNodes.get(path[index]);
+        if (!from || !to) throw new Error(`Unknown corridor node on ${floorId}`);
+        addEdge(from.id, to.id, euclidean(from, to));
+      }
+    }
+  }
+
+  for (const connector of navigationGraphData.connectors) {
+    addNode({ ...connector, kind: 'connector' });
+    connectorsByFloor.get(connector.floor).push(connector);
+    const nearest = corridorNodes.get(connector.floor)
+      .reduce((best, node) => euclidean(connector, node) < euclidean(connector, best) ? node : best);
+    addEdge(connector.id, nearest.id, euclidean(connector, nearest));
+  }
+
+  for (const place of places.filter(hasMapPosition)) {
+    const placeNode = { id: `place:${place.id}`, floor: place.floor, x: place.x, y: place.y, kind: 'place', place };
+    addNode(placeNode);
+    const candidates = [...corridorNodes.get(place.floor), ...connectorsByFloor.get(place.floor)];
+    const nearest = candidates.reduce((best, node) =>
+      euclidean(placeNode, node) < euclidean(placeNode, best) ? node : best
+    );
+    addEdge(placeNode.id, nearest.id, euclidean(placeNode, nearest));
+  }
+
+  for (const transition of navigationGraphData.transitions) {
+    if (!nodes.has(transition.from) || !nodes.has(transition.to)) {
+      throw new Error(`Unknown ${transition.type} transition endpoint`);
+    }
+    addEdge(transition.from, transition.to, transition.weight, transition);
+  }
+
+  return { nodes, edges };
+}
+
+const routingGraph = buildRoutingGraph();
+
+function shortestPath(startId, targetId) {
+  if (!routingGraph.nodes.has(startId) || !routingGraph.nodes.has(targetId)) return null;
+  const distances = new Map([...routingGraph.nodes.keys()].map(id => [id, Infinity]));
+  const previous = new Map();
+  const visited = new Set();
+  distances.set(startId, 0);
+
+  while (visited.size < routingGraph.nodes.size) {
+    let current = null;
+    let currentDistance = Infinity;
+    for (const [id, distance] of distances) {
+      if (!visited.has(id) && distance < currentDistance) {
+        current = id;
+        currentDistance = distance;
+      }
+    }
+    if (current === null || current === targetId) break;
+    visited.add(current);
+    for (const edge of routingGraph.edges.get(current)) {
+      if (visited.has(edge.to)) continue;
+      const nextDistance = currentDistance + edge.weight;
+      if (nextDistance < distances.get(edge.to)) {
+        distances.set(edge.to, nextDistance);
+        previous.set(edge.to, { id: current, edge });
+      }
+    }
+  }
+
+  if (!Number.isFinite(distances.get(targetId))) return null;
+  const pathIds = [targetId];
+  while (pathIds[0] !== startId) {
+    const step = previous.get(pathIds[0]);
+    if (!step) return null;
+    pathIds.unshift(step.id);
+  }
+  const pathNodes = pathIds.map(id => routingGraph.nodes.get(id));
+  const transitions = [];
+  for (let index = 1; index < pathIds.length; index++) {
+    const step = previous.get(pathIds[index]);
+    if (step.edge.transition) {
+      transitions.push({
+        ...step.edge.transition,
+        from: pathNodes[index - 1],
+        to: pathNodes[index]
+      });
+    }
+  }
+  return { nodes: pathNodes, distance: distances.get(targetId), transitions };
+}
+
+function renderRoute(route) {
+  const svg = el('route');
+  svg.replaceChildren();
+  if (!route) return;
+  const runs = [];
+  for (const node of route.nodes) {
+    let run = runs[runs.length - 1];
+    if (!run || run.floor !== node.floor) {
+      run = { floor: node.floor, nodes: [] };
+      runs.push(run);
+    }
+    run.nodes.push(node);
+  }
+  const points = runs
+    .filter(run => run.floor === floor.id && run.nodes.length > 1)
+    .map(run => run.nodes.map(node => `${node.x},${node.y}`).join(' '));
+  for (const className of ['route-halo', 'route-dots']) {
+    for (const segment of points) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      line.setAttribute('class', className);
+      line.setAttribute('points', segment);
+      svg.append(line);
+    }
+  }
+}
+
+function renderRouteSteps(route) {
+  const list = el('route-steps');
+  list.replaceChildren();
+  if (!route) {
+    list.hidden = true;
+    return;
+  }
+  const addStep = text => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    list.append(item);
+  };
+  if (!route.transitions.length) {
+    addStep(`Follow the highlighted route to ${active.name} on ${floor.name}.`);
+  } else {
+    let currentFloor = origin.floor;
+    for (const transition of route.transitions) {
+      const fromFloor = floors.find(item => item.id === currentFloor);
+      const toFloor = floors.find(item => item.id === transition.to.floor);
+      addStep(`Follow the highlighted path to the ${transition.label} on ${fromFloor.name}.`);
+      addStep(`Take the ${transition.label} to ${toFloor.name}.`);
+      currentFloor = transition.to.floor;
+    }
+    const destinationFloor = floors.find(item => item.id === active.floor);
+    addStep(`Continue on ${destinationFloor.name} to ${active.name}.`);
+  }
+  list.hidden = false;
+}
+
+function renderCheckpointPicker() {
+  const container = el('checkpoint-list');
+  const query = normalize(el('checkpoint-search').value);
+  const selectionLabel = checkpointPickerMode === 'destination' ? 'destination' : 'starting point';
+  el('checkpoint-picker-title').textContent = `Choose a ${selectionLabel}`;
+  el('checkpoint-list').setAttribute('aria-label', `Available ${selectionLabel}s`);
+  el('checkpoint-modes').querySelectorAll('[data-picker-mode]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.pickerMode === checkpointPickerMode));
+  });
+  const matches = places.filter(place => {
+    const floorName = floors.find(item => item.id === place.floor)?.name || 'unassigned';
+    return [place.code, place.name, place.id, floorName]
+      .some(value => normalize(value).includes(query));
+  });
+  container.replaceChildren();
+
+  for (const placeFloor of floors) {
+    const entries = matches.filter(place =>
+      place.floor === placeFloor.id && checkpoints.has(place.id)
+    );
+    if (!entries.length) continue;
+
+    const group = document.createElement('section');
+    group.className = 'checkpoint-group';
+    const heading = document.createElement('h3');
+    heading.textContent = placeFloor.name;
+    group.append(heading);
+    for (const place of entries) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'checkpoint-option';
+      button.dataset.checkpointId = place.id;
+      button.setAttribute('aria-label', `Set ${place.name} on ${placeFloor.name} as ${selectionLabel}`);
+      const name = document.createElement('span');
+      name.textContent = [place.code, place.name].filter(Boolean).join(' · ');
+      const id = document.createElement('small');
+      id.textContent = place.id;
+      button.append(name, id);
+      group.append(button);
+    }
+    container.append(group);
+  }
+
+  const unassigned = matches.filter(place => !checkpoints.has(place.id));
+  if (unassigned.length) {
+    const group = document.createElement('section');
+    group.className = 'checkpoint-group';
+    const heading = document.createElement('h3');
+    heading.textContent = 'Unassigned · location unverified';
+    group.append(heading);
+    for (const place of unassigned) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'checkpoint-option';
+      button.disabled = true;
+      const name = document.createElement('span');
+      name.textContent = place.name;
+      const status = document.createElement('small');
+      status.textContent = `${place.id} · Unverified`;
+      button.append(name, status);
+      group.append(button);
+    }
+    container.append(group);
+  }
+
+  if (!container.childElementCount) {
+    const empty = document.createElement('p');
+    empty.className = 'checkpoint-empty muted';
+    empty.textContent = 'No places match that search.';
+    container.append(empty);
+  }
+}
+
 function positionMarker(id, place) {
   const marker = el(id);
-  marker.hidden = !place || place.floor !== floor.id;
+  marker.hidden = !place || place.floor !== floor.id ||
+    !Number.isFinite(place.x) || !Number.isFinite(place.y) ||
+    place.x < 0 || place.x > floor.width || place.y < 0 || place.y > floor.height;
   if (marker.hidden) return;
   marker.style.left = 100 * place.x / floor.width + '%';
   marker.style.top = 100 * place.y / floor.height + '%';
 }
 
 function renderLocation() {
-  const showRoute = origin?.id === 'b1-main' && active?.id === 'b1-mm5';
-  el('route').querySelectorAll('polyline').forEach(line => {
-    line.setAttribute('points', showRoute ? pilotRoute : '');
-  });
+  renderRoute(null);
+  renderRouteSteps(null);
+  positionMarker('destination', null);
   positionMarker('origin', origin);
   positionMarker('pin', active);
   el('pin').textContent = active?.code || active?.name || '';
   const heading = active ? [active.code, active.name].filter(Boolean).join(' · ') : 'Floor overview';
-  el('selected').textContent = showRoute ? 'Route to MM5 · Makmal Mikro 5' : heading;
+  el('selected').textContent = heading;
   el('share').hidden = !active;
+  el('clear-route').hidden = !active;
   el('share').textContent = 'Copy link';
   const status = el('location-status');
-  if (showRoute) {
-    status.textContent = 'Last scan · Main Entrance. Follow the dotted route preview. Walking route pending verification.';
-  } else if (origin) {
-    const level = floors.find(item => item.id === origin.floor).name;
-    const guidance = !active ? 'Select a destination.' : origin === active
-      ? 'The checkpoint matches your destination.' : 'A route preview is unavailable for this pair.';
-    status.textContent = `Starting point · ${origin.name} (${level}). ${guidance}`;
+  if (origin) {
+    const originFloor = floors.find(item => item.id === origin.floor);
+    const originMapped = hasMapPosition(origin);
+    let guidance;
+    if (!originMapped) {
+      guidance = 'This checkpoint has no verified map position, so its starting marker cannot be shown.';
+    } else if (!active) {
+      guidance = 'Select a destination to calculate a route.';
+    } else if (!hasMapPosition(active)) {
+      guidance = 'The destination has no verified floor and map position.';
+    } else if (origin.id === active.id) {
+      guidance = 'Origin and destination are the same place.';
+    } else {
+      const route = shortestPath(`place:${origin.id}`, `place:${active.id}`);
+      if (!route) {
+        guidance = 'No connected path exists; one or more room entrances or floor connectors may be unlinked.';
+      } else {
+        renderRoute(route);
+        renderRouteSteps(route);
+        const routeFloors = [...new Set(route.nodes.map(node => node.floor))];
+        const onRouteFloor = routeFloors.includes(floor.id);
+        positionMarker('destination', active);
+        if (active.floor === floor.id) el('pin').hidden = true;
+        const preview = routeFloors.length > 1
+          ? onRouteFloor
+            ? `Showing the ${floor.name} segment; switch floors to preview the rest.`
+            : `No segment is on ${floor.name}; switch to a floor in the route to preview it.`
+          : onRouteFloor
+            ? `Showing the ${floor.name} route.`
+            : `No segment is on ${floor.name}; switch to the route floor to preview it.`;
+        guidance = `Route found · approximately ${Math.round(route.distance)} map units. ${preview}`;
+      }
+    }
+    status.textContent = `Starting point · ${origin.name}${originFloor ? ` (${originFloor.name})` : ''}. ${guidance}`;
   } else {
-    status.textContent = active ? 'Scan a location QR to set your starting point.' : 'Select a room to see its location.';
+    status.textContent = active
+      ? 'Room floor and map position pending verification. Scan a location QR to set your starting point.'
+      : 'Select a room to see its location.';
   }
 }
 
+function fitWidth() {
+  if (!viewport.clientWidth || !viewport.clientHeight) return 0;
+  return Math.min(viewport.clientWidth, viewport.clientHeight * floor.width / floor.height);
+}
+
 function resize(next, target) {
-  const oldWidth = drawing.offsetWidth || viewport.clientWidth;
+  const baseWidth = fitWidth();
+  if (!baseWidth) return;
+  const oldWidth = drawing.offsetWidth || baseWidth;
   const oldHeight = oldWidth * floor.height / floor.width;
-  const cx = target ? target.x / floor.width : (viewport.scrollLeft + viewport.clientWidth / 2) / oldWidth;
-  const cy = target ? target.y / floor.height : oldHeight <= viewport.clientHeight
+  const targetHasCoordinates = target && Number.isFinite(target.x) && Number.isFinite(target.y);
+  const cx = targetHasCoordinates ? target.x / floor.width : (viewport.scrollLeft + viewport.clientWidth / 2) / oldWidth;
+  const cy = targetHasCoordinates ? target.y / floor.height : oldHeight <= viewport.clientHeight
     ? .5 : (viewport.scrollTop + viewport.clientHeight / 2) / oldHeight;
   scale = Math.max(1, Math.min(6, next));
-  drawing.style.width = `${viewport.clientWidth * scale}px`;
+  drawing.style.width = `${baseWidth * scale}px`;
   const width = drawing.offsetWidth;
-  viewport.scrollTo(cx * width - viewport.clientWidth / 2, cy * width * floor.height / floor.width - viewport.clientHeight / 2);
+  viewport.scrollTo({
+    left: cx * width - viewport.clientWidth / 2,
+    top: cy * width * floor.height / floor.width - viewport.clientHeight / 2,
+    behavior: 'smooth'
+  });
   el('out').disabled = scale === 1;
   el('zoom').disabled = scale === 6;
 }
 
+function switchFloor(block, level) {
+  const next = floors.find(item => item.block === block && item.level === level);
+  if (!next) return;
+  floor = next;
+  scale = 1;
+  renderFloor();
+  renderLocation();
+  resize(1);
+}
+
 function select(place, moveFocus = false) {
   active = place;
-  floor = floors.find(item => item.id === place.floor);
+  floor = floors.find(item => item.id === place.floor) || floor;
   renderFloor();
   renderResults();
   renderLocation();
   const url = new URL(location.href);
   url.searchParams.set('room', place.id);
   history.replaceState(null, '', url);
-  resize(origin ? 1 : Math.max(1, 850 / viewport.clientWidth), place);
+  resize(origin || !Number.isFinite(place.x) || !Number.isFinite(place.y)
+    ? 1 : Math.max(1, 850 / viewport.clientWidth), place);
   if (moveFocus) el('selected').focus();
 }
 
-function checkpointFrom(value) {
+function checkpointLookup(value) {
   let id = value.trim().toLowerCase();
   try {
     const url = new URL(value.trim());
-    if (!['https:', 'http:'].includes(url.protocol) || url.origin !== location.origin) return null;
+    if (!['https:', 'http:'].includes(url.protocol) || url.origin !== location.origin) {
+      return { status: 'unknown' };
+    }
     id = url.searchParams.get('checkpoint')?.toLowerCase();
   } catch {
     // Printed checkpoint codes can be entered directly.
   }
-  return checkpoints.has(id) ? places.find(place => place.id === id) : null;
+  const place = places.find(item => item.id === id);
+  if (!place) return { status: 'unknown' };
+  return hasMapPosition(place)
+    ? { status: 'mapped', place }
+    : { status: 'unverified', place };
 }
 
 function setOrigin(place) {
   origin = place;
-  if (!active) {
-    floor = floors.find(item => item.id === place.floor);
+  const checkpointFloor = floors.find(item => item.id === place.floor);
+  if (checkpointFloor) {
+    floor = checkpointFloor;
     renderFloor();
   }
   renderLocation();
@@ -196,13 +520,18 @@ async function startCamera() {
       try {
         const codes = await detector.detect(video);
         if (session !== scanSession) return;
-        const place = codes.map(code => checkpointFrom(code.rawValue)).find(Boolean);
-        if (place) {
-          setOrigin(place);
+        const lookups = codes.map(code => checkpointLookup(code.rawValue));
+        const checkpoint = lookups.find(item => item.status === 'mapped');
+        if (checkpoint) {
+          setOrigin(checkpoint.place);
           scanner.close();
           return;
         }
-        if (codes.length) status.textContent = 'This QR code does not match a UM-NAV checkpoint.';
+        if (lookups.some(item => item.status === 'unverified')) {
+          status.textContent = 'This checkpoint has no verified floor or map position, so it cannot be used as a starting point.';
+        } else if (codes.length) {
+          status.textContent = 'This QR code does not match a UM-NAV checkpoint.';
+        }
         scanTimer = setTimeout(scanFrame, 200);
       } catch {
         if (session !== scanSession) return;
@@ -227,30 +556,81 @@ el('filters').addEventListener('click', event => {
   el('filters').querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
   renderResults();
 });
+el('blocks').addEventListener('click', event => {
+  const button = event.target.closest('[data-block]');
+  if (!button) return;
+  switchFloor(button.dataset.block, floor.level);
+});
+el('levels').addEventListener('click', event => {
+  const button = event.target.closest('[data-level]');
+  if (!button) return;
+  switchFloor(floor.block, button.dataset.level);
+});
 
 el('scan').onclick = () => {
   el('scanner-title').textContent = origin ? 'Scan another location' : 'Scan a location QR';
   el('scan-status').textContent = '';
   el('checkpoint').value = '';
+  el('checkpoint-search').value = '';
+  checkpointPickerMode = 'origin';
+  renderCheckpointPicker();
   scanner.showModal();
 };
+el('checkpoint-modes').addEventListener('click', event => {
+  const button = event.target.closest('[data-picker-mode]');
+  if (!button) return;
+  checkpointPickerMode = button.dataset.pickerMode;
+  renderCheckpointPicker();
+});
+el('checkpoint-search').addEventListener('input', renderCheckpointPicker);
+el('checkpoint-list').addEventListener('click', event => {
+  const button = event.target.closest('[data-checkpoint-id]');
+  if (!button || !checkpoints.has(button.dataset.checkpointId)) return;
+  const place = places.find(item => item.id === button.dataset.checkpointId);
+  if (!place) return;
+  if (checkpointPickerMode === 'destination') select(place);
+  else setOrigin(place);
+  scanner.close();
+});
 el('start-camera').onclick = startCamera;
 scanner.addEventListener('close', stopCamera);
 window.addEventListener('pagehide', stopCamera);
 el('checkpoint-form').addEventListener('submit', event => {
   event.preventDefault();
-  const place = checkpointFrom(el('checkpoint').value);
-  if (!place) {
+  const checkpoint = checkpointLookup(el('checkpoint').value);
+  if (checkpoint.status === 'unverified') {
+    el('scan-status').textContent = `${checkpoint.place.name} has no verified floor or map position, so it cannot be used as a starting point.`;
+    return;
+  }
+  if (checkpoint.status !== 'mapped') {
     el('scan-status').textContent = 'Unknown checkpoint. Check the code printed on the sign.';
     return;
   }
-  setOrigin(place);
+  setOrigin(checkpoint.place);
   scanner.close();
 });
 
 el('zoom').onclick = () => resize(scale * 1.5);
 el('out').onclick = () => resize(scale / 1.5);
 el('fit').onclick = () => resize(1);
+let panStart = null;
+viewport.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse' || event.button !== 0) return;
+  panStart = { x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+  viewport.classList.add('is-panning');
+  viewport.setPointerCapture(event.pointerId);
+});
+viewport.addEventListener('pointermove', event => {
+  if (!panStart) return;
+  viewport.scrollLeft = panStart.left - (event.clientX - panStart.x);
+  viewport.scrollTop = panStart.top - (event.clientY - panStart.y);
+});
+function endPan() {
+  panStart = null;
+  viewport.classList.remove('is-panning');
+}
+viewport.addEventListener('pointerup', endPan);
+viewport.addEventListener('pointercancel', endPan);
 el('share').onclick = async () => {
   const url = new URL(location.href);
   url.searchParams.delete('checkpoint');
@@ -261,6 +641,14 @@ el('share').onclick = async () => {
     window.prompt('Copy this room link', url.href);
   }
 };
+el('clear-route').onclick = () => {
+  active = null;
+  renderResults();
+  renderLocation();
+  const url = new URL(location.href);
+  url.searchParams.delete('room');
+  history.replaceState(null, '', url);
+};
 window.addEventListener('resize', () => resize(scale));
 
 renderFloor();
@@ -268,8 +656,13 @@ resize(1);
 const params = new URL(location.href).searchParams;
 const checkpoint = params.get('checkpoint');
 const initial = places.find(place => place.id === params.get('room'));
-const initialOrigin = checkpoint && checkpointFrom(checkpoint);
-if (initialOrigin) setOrigin(initialOrigin);
+const initialCheckpoint = checkpoint && checkpointLookup(checkpoint);
+if (initialCheckpoint?.status === 'mapped') setOrigin(initialCheckpoint.place);
 if (initial) select(initial);
-if (checkpoint && !initialOrigin) el('location-status').textContent = 'Unknown checkpoint. Scan a UM-NAV sign or enter its code.';
-else if (params.has('room') && !initial) el('location-status').textContent = 'Unknown room link. Search for a room above.';
+if (initialCheckpoint?.status === 'unverified') {
+  el('location-status').textContent = `${initialCheckpoint.place.name} has no verified floor or map position, so it cannot be used as a starting point.`;
+} else if (checkpoint && initialCheckpoint?.status !== 'mapped') {
+  el('location-status').textContent = 'Unknown checkpoint. Scan a UM-NAV sign or enter its code.';
+} else if (params.has('room') && !initial) {
+  el('location-status').textContent = 'Unknown room link. Search for a room above.';
+}
