@@ -574,7 +574,7 @@ el('levels').addEventListener('click', event => {
 });
 
 el('scan').onclick = () => {
-  el('scanner-title').textContent = origin ? 'Scan another location' : 'Scan a location QR';
+  el('scanner-title').textContent = origin ? 'Choose another starting point' : 'Choose starting point';
   el('scan-status').textContent = '';
   el('checkpoint').value = '';
   el('checkpoint-search').value = '';

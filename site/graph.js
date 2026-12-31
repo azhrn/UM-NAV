@@ -155,6 +155,7 @@ const navigationGraphData = {
         ["east", 520, 178],
         ["east-lower", 520, 305],
         ["south", 355, 305],
+        ["south-west-turn", 307, 305],
         ["west", 307, 220],
         ["west-upper", 307, 120],
         ["south-spine", 307, 440],
@@ -162,7 +163,7 @@ const navigationGraphData = {
         ["bridge", 593, 178]
       ],
       paths: [
-        ["north", "north-right", "east", "east-lower", "south", "west", "west-upper", "north"],
+        ["north", "north-right", "east", "east-lower", "south", "south-west-turn", "west", "west-upper", "north"],
         ["west", "south-spine", "south-exit"],
         ["east", "bridge"]
       ]
