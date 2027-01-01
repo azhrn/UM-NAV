@@ -1,0 +1,179 @@
+# floor|place id (or -)|x|y|max width|English|Bahasa Melayu
+a-ground|a-ground-bilik-dekan|218|121|70|Dean's Room|Bilik Dekan
+a-ground|a-ground-bilik-mesyuarat-dekan|295|139|68|Dean's Meeting Room|Bilik Mesyuarat Dekan
+a-ground|a-ground-timb-dekan-sd|360|120|48|Deputy Dean (SD)|Timb. Dekan (SD)
+a-ground|a-ground-timb-dekan-it|414|120|48|Deputy Dean (IT)|Timb. Dekan (IT)
+a-ground|a-ground-timb-dekan-p|474|120|48|Deputy Dean (P)|Timb. Dekan (P)
+a-ground|a-ground-bilik-mss|536|121|44|MSS Room|Bilik MSS
+a-ground|a-ground-pegawai-kemahiran|200|189|50|Skills Officer|Pegawai Kemahiran
+a-ground|a-ground-bilik-slip-peperiksaan|202|223|50|Exam Slip Room|Bilik Slip Peperiksaan
+a-ground|a-ground-bilik-fail|207|257|60|File Room|Bilik Fail
+a-ground|a-ground-pen-pengurusan-pentadbiran|271|255|50|Administrative Assistant|Pen. Pengurusan Pentadbiran
+a-ground|a-ground-pantri|316|254|29|Pantry|Pantri
+a-ground|a-ground-office|418|219|110|Office|Pejabat
+a-ground|a-ground-kaunter|393|267|58|Office Counter|Kaunter Pejabat
+a-ground|a-ground-ketua-jab-kejuruteraan-buatan|634|129|48|Head of AI Dept.|Ketua Jab. Kejuruteraan Buatan
+a-ground|a-ground-ketua-jab-kej-perisian|634|182|48|Head of Software Eng. Dept.|Ketua Jab. Kej. Perisian
+a-ground|a-ground-ketua-jab-sistem-maklumat|636|240|48|Head of Information Systems Dept.|Ketua Jab. Sistem Maklumat
+a-ground|new-ag-deputy-dean|535|237|47|Deputy Dean|Timb. Dekan
+a-ground|new-ag-head-technology|586|237|43|Head of Computer Systems & Tech. Dept.|Ketua Jab. Sist. & Tek. Komputer
+a-ground|a-ground-bilik-kuliah-1|255|389|125|Lecture Room 1 (BK1)|Bilik Kuliah 1 (BK1)
+a-ground|a-ground-the-cube|588|384|110|The Cube|The Cube
+a-ground|a-ground-tandas|219|510|59|Toilet|Tandas
+a-ground|a-ground-pejabat-dekan-2|588|510|125|Dean's Office 2|Pejabat Dekan 2
+a-ground|a-ground-entrance-lby|425|570|120|Block A Main Entrance|Pintu Masuk Utama Blok A
+a-ground|new-ag-switch-west|190|308|28|Switch Room|Bilik Suis
+a-ground|new-ag-switch-east|646|310|28|Switch Room|Bilik Suis
+a-ground|new-ag-store-west|377|460|39|Store|Setor
+a-ground|new-ag-store-east|470|460|39|Store|Setor
+a-ground|-|418|72|130|Passageway|Laluan
+a-ground|-|423|347|90|Foyer|Ruang Legar
+a-ground|-|103|289|65|Block B|Blok B
+a-floor1|a1-bilik-gas|441|7|65|Gas Room|Bilik Gas
+a-floor1|a1-makmal-ccna|254|111|115|CCNA Lab|Makmal CCNA
+a-floor1|a1-mm2|394|89|85|Micro Lab 2 (MM2)|Makmal Mikro 2 (MM2)
+a-floor1|a1-makmal-lanjutan|485|94|83|Advanced Lab (ML)|Makmal Lanjutan (ML)
+a-floor1|a1-mm1|634|105|118|Micro Lab 1 (MM1)|Makmal Mikro 1 (MM1)
+a-floor1|new-a1-pekom|332|42|26|PEKOM Room|Bilik PEKOM
+a-floor1|new-a1-discussion|546|39|30|Discussion Room|Bilik Perbincangan
+a-floor1|a1-bilik-rehat-kakitangan|265|259|86|Staff Rest Room|Bilik Rehat Kakitangan
+a-floor1|a1-pantri|246|300|70|Pantry|Pantri
+a-floor1|a1-postgraduate-lounge|255|357|115|Postgraduate Lounge|Ruang Istirahat Pascasiswazah
+a-floor1|a1-tandas|234|425|78|Toilet|Tandas
+a-floor1|a1-surau-perempuan|253|466|113|Women's Prayer Room|Surau Perempuan
+a-floor1|a1-bilik-wuduk|332|465|30|Ablution Room|Bilik Wuduk
+a-floor1|a1-stor-jurnal|372|366|46|Journal Store|Stor Jurnal
+a-floor1|a1-bilik-pensyarah-1|506|349|40|Lecturer Room|Bilik Pensyarah
+a-floor1|a1-bilik-pensyarah-2|506|384|40|Lecturer Room|Bilik Pensyarah
+a-floor1|a1-bilik-pelayan|619|265|94|Server Room|Bilik Pelayan
+a-floor1|a1-makmal-pen-teknologi-komputer|630|346|118|Computer Technology Research Lab|Makmal Pen. Teknologi Komputer
+a-floor1|a1-bilik-kakitangan-teknikal|620|440|90|Technical Staff Room|Bilik Kakitangan Teknikal
+a-floor1|a1-bilik-parcel|544|484|31|Parcel Room|Bilik Parcel
+a-floor1|new-a1-switch-west|224|239|20|Switch Room|Bilik Suis
+a-floor1|new-a1-switch-east|663|237|20|Switch Room|Bilik Suis
+a-floor1|new-a1-software-room|686|464|29|Software Room|Bilik Perisian
+a-floor1|a1-bridge-to-block-b|85|216|130|Bridge to Block B|Jambatan ke Blok B
+a-floor1|-|439|266|80|Void|Ruang Kosong
+a-floor2|a2-bilik-pensyarah-1|31|27|48|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-west-2|32|66|48|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-west-3|32|101|48|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-west-4|32|136|48|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-west-5|32|170|48|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-n1|81|29|34|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-n2|117|29|34|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-n3|160|29|34|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-n4|197|29|34|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-n5|234|29|34|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-n6|270|29|34|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-n7|308|29|34|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-n8|346|29|34|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-n9|383|29|34|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-n10|421|29|34|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-east-1|475|22|62|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-east-2|475|68|62|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-east-3|475|101|62|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-east-4|475|136|62|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-east-5|475|161|62|Lecturer Room|Bilik Pensyarah
+a-floor2|a2-bilik-rehat-kakitangan|128|119|71|Staff Rest Room|Bilik Rehat Kakitangan
+a-floor2|a2-bilik-mesyuarat-fakulti|292|120|220|Faculty Meeting Room|Bilik Mesyuarat Fakulti
+a-floor2|new-a2-lecturer-inner-1|108|169|36|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-inner-2|148|169|36|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-inner-3|359|169|31|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-inner-4|397|169|33|Lecturer Room|Bilik Pensyarah
+a-floor2|a2-makmal-robotik|101|243|76|Robotics Lab|Makmal Robotik
+a-floor2|new-a2-switch-west|62|222|22|Switch Room|Bilik Suis
+a-floor2|new-a2-lecturer-west-6|33|303|44|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-west-7|100|296|60|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-west-8|33|352|44|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-west-9|100|354|61|Lecturer Room|Bilik Pensyarah
+a-floor2|a2-tandas-l|58|392|94|Men's Toilet|Tandas (L)
+a-floor2|a2-bilik-wuduk|153|422|29|Ablution Room|Bilik Wuduk
+a-floor2|a2-surau-lelaki|69|451|125|Men's Prayer Room|Surau Lelaki
+a-floor2|a2-stor|194|343|42|Store|Setor
+a-floor2|a2-bilik-seminar-2|317|344|38|Seminar Room 2|Bilik Seminar 2
+a-floor2|a2-bilik-seminar|396|235|38|Seminar Room|Bilik Seminar
+a-floor2|new-a2-switch-east|439|222|41|Switch Room|Bilik Suis
+a-floor2|new-a2-lecturer-inner-5|394|286|37|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-inner-6|394|332|37|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-inner-7|451|259|19|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-east-6|474|297|60|Lecturer Room|Bilik Pensyarah
+a-floor2|new-a2-lecturer-east-7|474|346|60|Lecturer Room|Bilik Pensyarah
+a-floor2|a2-bilik-kuliah-2|442|424|124|Lecture Room 2 (BK2)|Bilik Kuliah 2 (BK2)
+a-floor2|-|255|238|90|Void|Ruang Kosong
+b-ground|b1-dk1|275|429|105|Lecture Hall 1 (DK1)|Dewan Kuliah 1 (DK1)
+b-ground|b1-dk2|205|307|94|Lecture Hall 2 (DK2)|Dewan Kuliah 2 (DK2)
+b-ground|b1-bt2|247|527|58|Tutorial Room 2 (BT2)|Bilik Tutorial 2 (BT2)
+b-ground|b1-bt3|192|497|55|Tutorial Room 3 (BT3)|Bilik Tutorial 3 (BT3)
+b-ground|b1-bt5|122|386|55|Tutorial Room 5 (BT5)|Bilik Tutorial 5 (BT5)
+b-ground|b1-mm3|189|169|105|Micro Lab 3 (MM3)|Makmal Mikro 3 (MM3)
+b-ground|b1-mm5|486|31|112|Micro Lab 5 (MM5)|Makmal Mikro 5 (MM5)
+b-ground|b1-mm6|603|99|65|Micro Lab 6 (MM6)|Makmal Mikro 6 (MM6)
+b-ground|b1-tech|568|31|32|Technical Room|Bilik Teknikal
+b-ground|b1-main|527|353|95|Block B Main Entrance|Pintu Masuk Utama Blok B
+b-ground|b-ground-bt1|314|538|46|Tutorial Room 1 (BT1)|Bilik Tutorial 1 (BT1)
+b-ground|b-ground-bt4|147|449|57|Tutorial Room 4 (BT4)|Bilik Tutorial 4 (BT4)
+b-ground|b-ground-mm4|287|112|122|Micro Lab 4 (MM4)|Makmal Mikro 4 (MM4)
+b-ground|b-ground-suis-utama|407|24|38|Main Switch|Suis Utama
+b-ground|b-ground-ups-room|568|12|48|UPS Room|Bilik UPS
+b-ground|b-ground-ups|427|158|28|UPS|UPS
+b-ground|b-ground-bilik-setor-stt|92|288|58|Store (STT)|Bilik Setor (STT)
+b-ground|b-ground-makmal-bilikon|104|336|65|Bilikon Lab|Makmal Bilikon
+b-ground|b-ground-tandas-1|388|84|37|Toilet|Tandas
+b-ground|b-ground-tandas-2|388|120|37|Toilet|Tandas
+b-ground|b-ground-landscape-courtyard-1|488|99|130|Landscape Courtyard|Laman Landskap
+b-ground|b-ground-landscape-courtyard-2|309|305|53|Landscape Courtyard|Laman Landskap
+b-ground|b-ground-bilik-pensyarah-1|117|217|60|Lecturer Room|Bilik Pensyarah
+b-ground|new-bg-lecturer-2|105|248|60|Lecturer Room|Bilik Pensyarah
+b-ground|new-bg-lecturer-east-1|612|229|55|Lecturer Room|Bilik Pensyarah
+b-ground|new-bg-lecturer-east-2|612|263|55|Lecturer Room|Bilik Pensyarah
+b-ground|new-bg-lecturer-east-3|612|292|55|Lecturer Room|Bilik Pensyarah
+b-ground|b-ground-bilik-stor|419|189|54|Store Room|Bilik Stor
+b-ground|b-ground-nti-server|464|180|30|NTI / Server|NTI / Pelayan
+b-ground|b-ground-ruang-perbincangan-1|612|340|54|Discussion Room 1|Ruang Perbincangan 1
+b-ground|b-ground-lobi|528|404|59|Lobby|Lobi
+b-ground|-|446|245|67|Foyer|Ruang Legar
+b1|b1-mm8|565|24|94|MM8 — Micro Lab 8|MM8 — Makmal Mikro 8
+b1|b1-mm7|612|119|55|MM7 — Micro Lab 7|MM7 — Makmal Mikro 7
+b1|b1-stor|385|26|39|Store|Stor
+b1|b1-bilik-msb|424|26|19|MSB Room|Bilik MSB
+b1|b1-bilik-pensyarah-1|447|26|23|Lecturer Room|Bilik Pensyarah
+b1|new-b1-lecturer-2|473|26|23|Lecturer Room|Bilik Pensyarah
+b1|new-b1-lecturer-west|257|155|120|Lecturer Rooms|Bilik-bilik Pensyarah
+b1|b1-tandas|388|100|41|Toilet|Tandas
+b1|b1-pantry|388|151|39|Pantry|Pantri
+b1|b1-bilik-perbincangan-1|466|163|32|Discussion Room 1|Bilik Perbincangan 1
+b1|b1-bilik-perbincangan-2|430|163|32|Discussion Room 2|Bilik Perbincangan 2
+b1|b1-student-lounge|424|222|105|Student Lounge|Ruang Istirahat Pelajar
+b1|b1-lif|380|453|22|Lift|Lif
+b1|b1-makmal-pen-vlsi|612|253|51|VLSI Research Lab|Makmal Pen. VLSI
+b1|b1-makmal-pen-sistem-rangkaian-komputer|612|326|53|Computer Systems & Network Research Lab|Makmal Pen. Sistem dan Rangkaian Komputer
+b1|-|489|119|60|Void|Ruang Kosong
+b1|-|524|176|50|Void|Ruang Kosong
+b1|-|310|305|40|Void|Ruang Kosong
+b-floor2|new-b2-lecturer-n1|330|28|20|Lecturer Room|Bilik Pensyarah
+b-floor2|b2-stor|355|29|21|Store|Setor
+b-floor2|new-b2-lecturer-n2|386|27|32|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-n3|424|27|32|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-n4|462|27|32|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-n5|500|27|32|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-n6|541|24|34|Lecturer Room|Bilik Pensyarah
+b-floor2|b2-bilik-pensyarah-1|580|27|29|Lecturer Room|Bilik Pensyarah
+b-floor2|b2-tandas-fm|343|92|41|Toilets (F/M)|Tandas (P/L)
+b-floor2|b2-makmal-stroustrup-2|343|140|42|Stroustrup Lab 2|Makmal Stroustrup 2
+b-floor2|b2-bilik-ups|380|159|24|UPS Room|Bilik UPS
+b-floor2|new-b2-lecturer-inner1|422|161|31|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-inner2|422|197|31|Lecturer Room|Bilik Pensyarah
+b-floor2|b2-makmal-stroustrup-1|379|251|115|Stroustrup Lab 1|Makmal Stroustrup 1
+b-floor2|new-b2-lecturer-east1|568|78|53|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-east2|568|116|53|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-east3|568|149|53|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-east4|568|236|53|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-east5|568|278|53|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-east6|568|316|53|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-east7|568|353|53|Lecturer Room|Bilik Pensyarah
+b-floor2|new-b2-lecturer-west|180|307|46|Lecturer Rooms|Bilik-bilik Pensyarah
+b-floor2|b2-lif|335|455|23|Lift|Lif
+b-floor2|b2-bridge-to-block-a|665|179|85|Bridge to Block A|Jambatan ke Blok A
+b-floor2|-|470|149|60|Void|Ruang Kosong
+b-floor2|-|271|307|36|Void|Ruang Kosong
+b-floor2|-|451|345|65|Void|Ruang Kosong

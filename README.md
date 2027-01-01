@@ -1,35 +1,88 @@
-# UM-NAV
+# UM-NAV — Faculty Indoor Navigation
 
-A mobile-first pilot for Block B, Floor 1. Open site/index.html in a browser to try it. No installation or build is required. The SVG is a schematic redrawn from the supplied senior’s map. Marker positions identify areas, and doors, distances and routes have not been surveyed.
+UM-NAV is a mobile-first indoor wayfinding web application for the Faculty of Computer
+Science and Information Technology (FSKTM), Universiti Malaya. It helps students and
+visitors locate classrooms, laboratories, facilities and other places across Block A
+and Block B, instead of relying on unfamiliar room names or asking for directions.
 
-## Put the files on GitHub
+## Project objectives
 
-1. Extract this ZIP. Inside you will see site/, README.md and netlify.toml.
-2. Visit https://github.com/new and create a repository named faculty-wayfinder. Leave the initialization options empty.
-3. On the empty repository page choose “uploading an existing file”. Drag site/ and both root files onto the upload area from your file manager. Commit the changes.
-4. At the top of the repository you should see site/, README.md and netlify.toml. Open site/ to check that index.html is directly inside it.
+- Make the faculty's six floor plans easy to explore on a phone.
+- Let students search for a room or select it directly on an interactive map.
+- Provide a route from the destination block's main entrance by default, with the
+  option to choose a different starting point manually.
+- Support both English and Bahasa Melayu, including map labels and route instructions.
+- Preserve the faculty-approved floor plan geometry, while keeping the interface
+  accessible in the original light theme or optional dark theme.
 
-## Publish with Netlify
+## Features
 
-1. In the Netlify dashboard choose Add new project, then Import an existing project. Choose GitHub and authorize access to this repository.
-2. Select faculty-wayfinder and the branch you committed to (normally main). Leave the base directory and build command empty. The included netlify.toml sets the publish directory to site.
-3. Deploy and open the assigned Netlify URL on your phone. Search for DK1, select the result, tap Copy link and open the copied URL in another tab. It should open on the same room. Search for MM next and check that all three labs appear.
-4. Commit later edits to the connected production branch to redeploy. The map reference was provided by a senior. Confirm the room labels and attribution with them before distributing the link.
+- Six floor maps: Ground, Floor 1 and Floor 2 for each block.
+- Clickable room regions and labels, searchable room names and codes, and floor browsing.
+- Automatic or manually selected starting point; no camera or physical checkpoints required.
+- Interactive floor-by-floor directions with previous/next controls, connector markers,
+  and a route-stage list.
+- Collapsible mobile bottom sheet for the route planner, with the current stage
+  always available while exploring the map.
+- Approximate multi-floor and inter-block routes for 28 priority destinations.
+- Correct bridge connection between Block A Floor 1 and Block B Floor 2.
+- Mouse-wheel, pinch and button zoom; drag to pan the map.
+- English/Bahasa Melayu language switch and light/dark mode, with saved preferences.
+- Shareable room links, without requiring a student login.
 
-## Edit and expand
+## How navigation works
 
-- site/places.js contains the floor registry and searchable directory. IDs appear in shared links, so keep existing IDs stable. Coordinates are relative to the top-left corner of the SVG viewBox.
-- site/maps/block-b-1.svg contains the visible floor geometry and labels. When a room moves or gets renamed, update its directory entry and map label together.
-- Add a floor by saving its SVG under site/maps/, adding its id, name, map, width and height to floors, and appending its entries to places, e.g. places.push({id:'a1-example',floor:'a1',code:'EX',name:'Example Room',x:100,y:150}). Replace the example with verified room details. Search covers all registered places and opens the matching floor.
-- Two areas on the source both say Lecturer Rooms. The directory distinguishes them by position on the image. Stair labels follow the same convention.
-- The zoom controls adjust the floor map. Swipe to pan a zoomed map. Fit floor restores the overview. The app uses no external fonts, scripts or map services.
+UM-NAV uses a lightweight graph of corridor waypoints, room approaches, stairs, lifts
+and the bridge. Dijkstra's shortest-path algorithm finds a route between connected
+locations. Map geometry is separate from the searchable room and route data, so the
+application can be maintained without redrawing the approved floor plans.
+Routes are displayed as consecutive floor stages, with the current stage highlighted
+on the map and instructions for the next stairs, lift or bridge connection.
 
-Official guides: https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository and https://docs.netlify.com/start/quickstarts/deploy-from-repository/
+The six original SVGs are preserved in `site/maps/`. Their outlined text was exported
+as vector paths; generated `.geometry.svg` files retain the walls and symbols while
+`site/map-data.js` supplies translated text, room markers and selectable hit regions
+in the same viewBox. Larger areas can be selected directly; labels are used where
+an open or ambiguous plan does not define a reliable enclosed room area.
 
-## Location QR pilot
+## Technology and repository structure
 
-The pilot accepts the example checkpoint codes `b1-main` (Main Entrance) and `b1-block-a` (Exit to Block A). To make a sign scannable with a phone’s regular camera, encode the deployed site URL with a checkpoint parameter, for example `https://YOUR-SITE.netlify.app/?checkpoint=b1-main`. Opening that link sets the starting point, then the visitor can select a room. Print the checkpoint code below the QR so visitors can also enter it from **Scan location QR**.
+UM-NAV is a static, client-side web application using HTML, CSS, JavaScript and SVG.
+It does not require a backend, account, database or third-party mapping API.
+Netlify serves the `site/` directory (configured in `netlify.toml`).
 
-In-app scanning needs camera permission, a secure context such as HTTPS or localhost, and a browser with QR support through `BarcodeDetector`. Visitors can use the printed code or their phone camera when in-app scanning is unavailable. A scan records a fixed checkpoint and scanning again updates it.
+| Path | Purpose |
+| --- | --- |
+| `site/index.html` | App interface |
+| `site/style.css` | Responsive styling and two themes |
+| `site/app.js` | Search, interaction, route stages, mobile sheet and zoom |
+| `site/places.js` | Floor registry and existing room and entrance IDs |
+| `site/map-data.js` | Localized map labels and selectable room areas |
+| `site/graph.js` | Route waypoints, connections and priority room approaches |
+| `site/i18n.js` / `site/theme.js` | Language and theme preferences |
+| `site/maps/` | Original and generated floor geometry |
+| `scripts/map-labels.tsv` | Editable bilingual map label inventory |
+| `scripts/build-map-data.py` | Regenerates the geometry and interactive map data |
+| `tests/` | Automated navigation, theme and interaction regression checks |
 
-Select MM5 and set the starting point to `b1-main` to preview the dotted path. The path is illustrative and needs on-site verification before use as walking directions. Other checkpoint and destination pairs show the map markers where applicable and explain that a route preview is unavailable.
+For local development, serve `site/` with any static HTTP server.
+Run `node tests/navigation.test.cjs`, `node tests/theme.test.cjs` and `node tests/interaction.test.cjs` from the
+repository root (no npm dependencies required). Regenerating map data requires
+Python with PyMuPDF, numpy, scipy and contourpy; see the generator script.
+
+## Current scope and verification
+
+The initial routing scope follows the project team's priority room list. Other
+mapped rooms are selectable and searchable for orientation even if they do not yet
+have a routable approach. Routing waypoints and room approaches are estimates from
+the available floor plans, and door locations, accessible routes and walking distances
+must be confirmed in person before use as definitive walking instructions.
+The translated map labels and selectable regions should also be reviewed by the faculty.
+
+The web app is not a real-time positioning system. Students confirm their starting
+point themselves; the automatic origin is only an assumption, not a live location.
+
+## Contributors and map credits
+
+Developed collaboratively by the UM-NAV student project team. Original floor plans
+are based on the faculty map blueprints and the team's verified six-floor SVG exports.

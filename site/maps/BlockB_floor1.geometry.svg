@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="645" height="603" viewBox="0 0 645 603" fill="none">
+<path d="M339.7 13.3999C262.639 13.3999 185.294 44.3748 130.803 99.5105C76.3126 154.646 45.7 229.426 45.7 307.4C45.7 385.374 79.7519 460.154 134.243 515.289C188.733 570.425 262.639 601.4 339.7 601.4" stroke-width="2.8" stroke="#CFE0FF" />
+<path d="M340.7 25.3999C265.644 25.3999 195.773 56.0146 142.7 108.9C89.6272 161.785 57.7 232.609 57.7 307.4C57.7 382.191 89.6272 450.515 142.7 503.4C195.773 556.285 265.644 589.4 340.7 589.4" stroke="#CFE0FF" />
+<path d="M340.2 45.3999C270.581 45.3999 203.813 73.0335 154.584 122.222C105.356 171.41 77.7 238.123 77.7 307.686C77.7 377.248 105.356 443.962 154.584 493.15C203.813 542.338 270.581 569.971 340.2 569.971" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M278.7 267.4L103.7 195.4" stroke="#CFE0FF" />
+<path d="M278.7 343.4L108.7 430.4" stroke="#CFE0FF" />
+<path d="M340.2 1.3999L339.7 601.4" stroke-width="2.8" stroke="#CFE0FF" />
+<path d="M278.7 267.4L340.7 227.783V379.4L278.7 342.9V267.4Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M342.7 1.3999H642.7V367.9H403.271" stroke-width="2.8" stroke="#CFE0FF" />
+<path d="M385.7 2.3999H412.7V19.3999" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M363.7 19.3999V50.3999H412.7V19.3999" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M412.7 1.3999H434.7V50.3999H412.7V1.3999Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M434.7 1.3999H484.7V50.3999H434.7V1.3999Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M558.7 1.3999H484.7V50.3999H558.7" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M558.7 1.3999H642.7V50.3999H558.7" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M642.7 132.4V50.3999H580.7V132.4" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M580.7 122.4V194.4H642.7V130.816" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M580.7 214.4H642.7V284.4H580.7V214.4Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M580.7 284.4H642.7V368.4H580.7V284.4Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M363.7 64.3999H411.7V142.4H363.7V64.3999Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M363.7 142.4H411.7V161.4H363.7V142.4Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M446.7 142.4H483.7V176.4H446.7V142.4Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M411.7 64.3999H564.7V142.4H411.7V64.3999Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M411.7 64.3999L562.95 142.461" stroke="#CFE0FF" />
+<path d="M562.95 64.3999L411.7 142.461" stroke="#CFE0FF" />
+<path d="M483.7 142.4H564.7V284.4H524.2H483.7V142.4Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M484.7 143.4L563.7 284.4" stroke="#CFE0FF" />
+<path d="M563.7 143.4L484.7 284.4" stroke="#CFE0FF" />
+<path d="M44.45 301.4H0.700012V323.257H44.45V301.4Z" fill="#D8D36A" fill-opacity="0.5" stroke-width="1.4" stroke="#D8D36A" />
+<path d="M363.7 1.3999H339.7V41.3999H363.7V1.3999Z" fill="#D8D36A" fill-opacity="0.5" stroke-width="1.4" stroke="#D8D36A" />
+<path d="M642.7 195.4H599.7V213.4H642.7V195.4Z" fill="#D8D36A" fill-opacity="0.5" stroke-width="1.4" stroke="#D8D36A" />
+<path d="M433.7 318.4H404.7V343.4H433.7V318.4Z" fill="#D8D36A" fill-opacity="0.5" stroke-width="1.4" stroke="#D8D36A" />
+<path d="M367.783 533.4H340.7V566.706H367.783V533.4Z" fill="#D8D36A" fill-opacity="0.5" stroke-width="1.4" stroke="#D8D36A" />
+<path d="M366.825 439.583H393.463V464.868H366.825V439.583Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M405.191 368.4L367.7 437.933" stroke-width="2.8" stroke="#CFE0FF" />
+<path d="M392.97 438.543H366.825" stroke-width="2.8" stroke="#CFE0FF" />
+<path d="M392.845 494.4H366.7" stroke-width="2.8" stroke="#CFE0FF" />
+<path d="M393.7 438.4L394.7 495.4" stroke-width="2.8" stroke="#CFE0FF" />
+<path d="M368.7 495.4L367.7 566.4" stroke-width="2.8" stroke="#CFE0FF" />
+<path d="M394.7 438.4H364.7V467.4H394.7V438.4Z" fill="#900B09" fill-opacity="0.43" stroke-width="1.4" stroke="#900B09" />
+<path d="M582.7 318.4L433.7 318.4" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M411.7 142.4H446.7V176.4H411.7V142.4Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M363.7 161.4V270.351L378.7 284.4H483.7V176.4H411.2" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M459.7 1.3999V50.3999" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M470.7 343.4H404.7V367.4H470.7V343.4Z" fill="#D8D36A" fill-opacity="0.5" stroke-width="1.4" stroke="#D8D36A" />
+<path d="M367.7 566.4H339.7" stroke-width="2.8" stroke="#CFE0FF" />
+</svg>

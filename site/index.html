@@ -2,87 +2,128 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff7ef">
   <title>UM-NAV · Campus wayfinding</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <script defer src="places.js"></script>
+  <script defer src="map-data.js"></script>
+  <script defer src="i18n.js"></script>
+  <script defer src="graph.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="brand">
       <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-      <div><strong>UM-NAV</strong><small>Campus wayfinding</small></div>
+      <div><strong>UM-NAV</strong><small data-ms="Navigasi kampus">Campus wayfinding</small></div>
     </div>
-    <button id="scan" class="primary" aria-haspopup="dialog">Scan location QR</button>
+    <div class="header-actions">
+      <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg id="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg>
+        <svg id="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+      <button id="language-toggle" type="button" aria-label="Switch to Bahasa Melayu" title="Bahasa Melayu">BM</button>
+    </div>
   </header>
   <main>
+    <section class="map-section" aria-labelledby="floor">
+      <div class="map-panel">
+        <h2 id="floor"></h2>
+        <div class="map-switchers">
+          <div id="blocks" class="switcher" role="group" aria-label="Select block" data-ms-aria-label="Pilih blok">
+            <button type="button" data-block="a" aria-pressed="false" data-ms="Blok A">Block A</button>
+            <button type="button" data-block="b" aria-pressed="true" data-ms="Blok B">Block B</button>
+          </div>
+          <div id="levels" class="switcher" role="group" aria-label="Select floor" data-ms-aria-label="Pilih aras">
+            <button type="button" data-level="ground" aria-pressed="false" data-ms="Aras Bawah">Ground</button>
+            <button type="button" data-level="floor1" aria-pressed="true" data-ms="Aras 1">Floor 1</button>
+            <button type="button" data-level="floor2" aria-pressed="false" data-ms="Aras 2">Floor 2</button>
+          </div>
+        </div>
+        <div id="viewport" tabindex="0" aria-label="Floor plan. Tap a room, drag to pan, scroll to zoom." data-ms-aria-label="Pelan lantai. Ketik bilik, seret untuk alih, tatal untuk zum.">
+          <div id="drawing">
+            <img id="map" alt="" draggable="false">
+            <svg id="map-labels" role="group" aria-label="Selectable map rooms" data-ms-aria-label="Bilik pada peta"></svg>
+            <svg id="route" aria-hidden="true"><polyline class="route-halo"/><polyline class="route-dots"/></svg>
+            <span id="origin" hidden aria-hidden="true"></span>
+            <span id="destination" title="Destination" data-ms-title="Destinasi" hidden aria-hidden="true">D</span>
+            <span id="pin" hidden aria-hidden="true"></span>
+            <span id="transition-marker" hidden aria-hidden="true"></span>
+            <span id="arrival-marker" hidden aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="controls" role="group" aria-label="Map zoom" data-ms-aria-label="Zum peta">
+          <button id="out" aria-label="Zoom out" data-ms-aria-label="Zum keluar">−</button>
+          <button id="zoom" aria-label="Zoom in" data-ms-aria-label="Zum masuk">+</button>
+          <button id="fit" data-ms="Muat peta">Fit floor</button>
+        </div>
+      </div>
+      <small class="map-note" data-ms="Pelan skematik. Ikuti papan tanda bilik.">Schematic floor plan. Follow the posted room signs.</small>
+    </section>
+    <section id="navigation-sheet" class="navigation-sheet" data-expanded="false" aria-label="Route planner" data-ms-aria-label="Perancang laluan">
+      <button id="sheet-toggle" type="button" aria-expanded="false" aria-controls="sheet-details route-extra">
+        <span class="sheet-handle" aria-hidden="true"></span>
+        <span id="sheet-toggle-label">Search &amp; route details</span>
+        <span class="sheet-chevron" aria-hidden="true">⌃</span>
+      </button>
+      <div id="sheet-details" class="sheet-details">
     <section class="panel search-panel" aria-labelledby="search-title">
-      <h1 id="search-title">Find a room</h1>
-      <label class="sr-only" for="search">Room code, name or landmark</label>
-      <input type="search" id="search" placeholder="Search by room code or name" autocomplete="off">
-      <div id="filters" class="filters" role="group" aria-label="Filter rooms">
-        <button data-filter="all" aria-pressed="true">All</button>
-        <button data-filter="lecture" aria-pressed="false">Lecture halls</button>
-        <button data-filter="lab" aria-pressed="false">Labs</button>
-        <button data-filter="toilet" aria-pressed="false">Toilets</button>
+      <h1 id="search-title" data-ms="Rancang laluan">Plan your route</h1>
+      <div class="route-fields">
+        <label for="origin-select" data-ms="Titik permulaan">Starting point</label>
+        <select id="origin-select"></select>
+        <p id="origin-hint" class="muted"></p>
+      </div>
+      <div class="destination-field">
+        <label for="search" data-ms="Destinasi">Destination</label>
+        <p id="destination-hint" class="muted" data-ms="Ketik bilik pada peta atau cari di bawah.">Tap a room on the map or search below.</p>
+      </div>
+      
+      <input type="search" id="search" placeholder="Search by room code or name" data-ms-placeholder="Cari mengikut kod atau nama bilik" autocomplete="off">
+      <div id="filters" class="filters" role="group" aria-label="Filter rooms" data-ms-aria-label="Tapis bilik">
+        <button data-filter="all" aria-pressed="true" data-ms="Semua">All</button>
+        <button data-filter="lecture" aria-pressed="false" data-ms="Dewan kuliah">Lecture halls</button>
+        <button data-filter="lab" aria-pressed="false" data-ms="Makmal">Labs</button>
+        <button data-filter="toilet" aria-pressed="false" data-ms="Tandas">Toilets</button>
       </div>
       <p id="results-status" class="muted" role="status"></p>
       <div id="results" class="place-list"></div>
       <details>
-        <summary>Browse places on this floor</summary>
+        <summary data-ms="Lihat tempat di aras ini">Browse places on this floor</summary>
         <div id="directory" class="place-list"></div>
       </details>
     </section>
 
-    <section class="map-section" aria-labelledby="floor">
-      <div class="map-panel">
-        <h2 id="floor"></h2>
-        <div id="viewport" tabindex="0" aria-label="Floor plan. Scroll to pan.">
-          <div id="drawing">
-            <img id="map" alt="">
-            <svg id="route" aria-hidden="true"><polyline class="route-halo"/><polyline class="route-dots"/></svg>
-            <span id="origin" hidden aria-hidden="true"></span>
-            <span id="pin" hidden aria-hidden="true"></span>
-          </div>
-        </div>
-        <div class="controls" role="group" aria-label="Map zoom">
-          <button id="out" aria-label="Zoom out">−</button>
-          <button id="zoom" aria-label="Zoom in">+</button>
-          <button id="fit">Fit floor</button>
-        </div>
       </div>
-      <div class="panel room-card">
-        <div>
+      <div class="panel room-card" id="room-card">
+        <div class="room-heading">
           <h2 id="selected" tabindex="-1">Floor overview</h2>
           <p id="location-status" class="muted" role="status">Select a room to see its location.</p>
         </div>
-        <button id="share" class="primary" hidden>Copy link</button>
+        <section id="stage-navigator" class="stage-navigator" aria-label="Route stages" data-ms-aria-label="Peringkat laluan" hidden>
+          <div class="stage-header">
+            <strong id="stage-progress" aria-live="polite"></strong>
+            <span id="stage-floor"></span>
+          </div>
+          <p id="stage-instruction" aria-live="polite"></p>
+          <p id="stage-caution" class="muted" data-ms="Laluan anggaran — semak papan tanda.">Approximate route — follow posted signs.</p>
+          <div class="stage-controls">
+            <button id="previous-stage" type="button" data-ms="Aras sebelumnya">Previous floor</button>
+            <button id="next-stage" type="button" class="primary" data-ms="Aras seterusnya">Next floor</button>
+            <button id="resume-stage" type="button" class="primary" hidden data-ms="Kembali ke laluan">Return to route</button>
+          </div>
+        </section>
+        <div id="route-extra" class="route-extra">
+          <ol id="route-steps" class="route-steps" aria-label="All route stages" data-ms-aria-label="Semua peringkat laluan" hidden></ol>
+          <div class="room-actions">
+            <button id="clear-route" type="button" aria-label="Clear destination and route; keep starting point" data-ms-aria-label="Kosongkan destinasi dan laluan; kekalkan titik permulaan" hidden data-ms="Kosongkan laluan">Clear route</button>
+            <button id="share" class="primary" hidden data-ms="Salin pautan">Copy link</button>
+          </div>
+        </div>
       </div>
-      <small class="map-note">Schematic floor plan. Follow the posted room signs.</small>
     </section>
   </main>
-
-  <dialog id="scanner" aria-labelledby="scanner-title">
-    <div class="dialog-heading">
-      <h2 id="scanner-title">Scan a location QR</h2>
-      <form method="dialog"><button aria-label="Close scanner">×</button></form>
-    </div>
-    <p class="muted">Point your camera at a UM-NAV QR sign to set your starting point.</p>
-    <div id="camera" class="camera" hidden>
-      <video id="video" playsinline muted aria-label="Camera preview"></video>
-      <div class="viewfinder" aria-hidden="true"></div>
-    </div>
-    <p id="scan-status" class="muted" role="status"></p>
-    <button id="start-camera" class="primary">Open camera</button>
-    <form id="checkpoint-form">
-      <label for="checkpoint">Or enter the checkpoint code</label>
-      <div class="checkpoint-row">
-        <input id="checkpoint" placeholder="e.g. b1-main" autocomplete="off" autocapitalize="off">
-        <button type="submit">Set location</button>
-      </div>
-    </form>
-  </dialog>
 </body>
 </html>

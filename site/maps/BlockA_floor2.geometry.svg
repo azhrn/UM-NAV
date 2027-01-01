@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="485" viewBox="0 0 512 485" fill="none">
+<path d="M1.60001 1.59998H510.135V482.614H371.635V456H340.135V432H169.135V456H138.135V482.614H1.60001V1.59998Z" stroke-width="3.2" stroke="#CFE0FF" />
+<path d="M2.13498 2.99963H63.135V67.9996H48.135V43.9996H2.13498V2.99963Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M63.8528 3.14172H99.9264V57.1017H63.8528V3.14172Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M100.957 2.1781H139.092V57.1016H100.957V2.1781Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M140.123 1.2146H179.288V57.1017H140.123V1.2146Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M180.319 1.2146H215.362V57.1017H180.319V1.2146Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M216.393 2.1781H251.436V57.1016H216.393V2.1781Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M252.466 2.1781H289.571V57.1016H252.466V2.1781Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M290.601 2.1781H326.675V57.1016H290.601V2.1781Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M327.706 2.1781H363.779V57.1016H327.706V2.1781Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M364.81 1.2146H402.945V57.1017H364.81V1.2146Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M403.975 2.1781H442.11V57.1016H403.975V2.1781Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M442.135 0.999634H510.135V45.4996H459.653V68.9996H442.135V0.999634Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M442.135 56.9996V84.9996H510.135V56.9996" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M442.135 84.9996H510.135V120H442.135V84.9996Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M442.11 119.734H510.135V152.495H442.11V119.734Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M442.135 152H510.135V186H442.135V152Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M1.13498 56.9996V84.9996H63.135V56.9996" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M1.13498 84.9996H63.135V120H1.13498V84.9996Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M1.13498 120H63.135V152H1.13498V120Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M3.13498 152H63.135V186H3.13498V152Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M88.135 84.9996H169.135V152H88.135V84.9996Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M88.135 152H169.135V186H88.135V152Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M50.135 210H137.135V277H50.135V210Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M3.13498 277H63.135V324H3.13498V277Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M63.135 277H137.135V318H77.635V305.752H63.135V277Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M2.13498 324H63.135V371H2.13498V324Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M63.135 343.5V371H137.135V332H78.135V343.5H63.135Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M2.13498 371H106.135V415H2.13498V371Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M1.13498 415H137.135V483H1.13498V415Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M137.135 395H169.135V455H137.135V395Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M168.982 84.6598H416.344V153H341.135V163.5H168.982V84.6598Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M168.982 163.5H341.104V314.375H168.982V163.5Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M169.135 164L341.135 314" stroke="#CFE0FF" />
+<path d="M340.135 164L171.135 314" stroke="#CFE0FF" />
+<path d="M341.135 152H377.135V186H341.135V152Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M378.135 152H416.135V186H378.135V152Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M373.135 210H418.135V257H373.135V210Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M373.135 257H418.135V309H373.135V257Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M373.135 309H418.135V358H373.135V309Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M373.135 358V375H411.135H449.135V358" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M293.693 314.375H341.104V371.226H293.693V314.375Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M168.982 314.375H218.454V371.226H168.982V314.375Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M442.135 277H510.135V323H442.135V277Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M449.135 323H510.135V375H449.135V323Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M373.077 375L510.135 374V483H373.077V456H341.135V398H373.077V386V375Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M51.135 186H2.13498V277H51.135V186Z" fill="#D8D36A" fill-opacity="0.5" stroke-width="1.4" stroke="#D8D36A" />
+<path d="M510.135 185.835H461.899V276.988H510.135V185.835Z" fill="#D8D36A" fill-opacity="0.5" stroke-width="1.4" stroke="#D8D36A" />
+<path d="M294.135 314H219.135V371H294.135V314Z" fill="#D8D36A" fill-opacity="0.5" stroke-width="1.4" stroke="#D8D36A" />
+<path d="M442.135 236H462.135V277H442.135V236Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M418.135 210H462.135V236H418.135V210Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M50.135 210H74.135V230H50.135V210Z" stroke-width="1.2" stroke="#CFE0FF" />
+<path d="M88.135 152H129.135V186H88.135V152Z" stroke-width="1.2" stroke="#CFE0FF" />
+</svg>
