@@ -1,8 +1,6 @@
 const el = id => document.getElementById(id);
 const viewport = el('viewport');
 const drawing = el('drawing');
-const scanner = el('scanner');
-const video = el('video');
 
 function hasMapPosition(place) {
   const placeFloor = floors.find(item => item.id === place.floor);
@@ -11,17 +9,15 @@ function hasMapPosition(place) {
     Number.isFinite(place.y) && place.y >= 0 && place.y <= placeFloor.height);
 }
 
-const checkpoints = new Set(places.filter(hasMapPosition).map(place => place.id));
-
 let floor = floors.find(item => item.id === 'b1');
 let active = null;
 let origin = null;
 let manualOrigin = null;
 let filter = 'all';
 let scale = 1;
-let stream = null;
-let scanSession = 0;
-let scanTimer;
+let currentRoute = null;
+let routeStageIndex = 0;
+let sheetExpanded = false;
 
 function searchable(place) {
   return [place.code, place.name, place.en || place.name, place.ms || place.name, ...(place.aliases || [])];
@@ -305,57 +301,116 @@ function shortestPath(startId, targetId) {
   return { nodes: pathNodes, distance: distances.get(targetId), transitions };
 }
 
+// Preserve consecutive floor runs, not a set of unique floor IDs: a route may
+// visit the same floor twice. Each run has its own incoming/outgoing connector.
+function buildRouteStages(route) {
+  if (!route?.nodes?.length) return [];
+  const stages = [];
+  for (const node of route.nodes) {
+    let stage = stages[stages.length-1];
+    if (!stage || stage.floor !== node.floor) {
+      stage = {floor:node.floor,nodes:[],incoming:null,outgoing:null};
+      stages.push(stage);
+    }
+    stage.nodes.push(node);
+  }
+  for (let i=0;i<stages.length-1;i++) {
+    const from = stages[i].nodes[stages[i].nodes.length-1];
+    const to = stages[i+1].nodes[0];
+    const transfer=route.transitions.find(t=>t.from.id===from.id && t.to.id===to.id);
+    stages[i].outgoing=transfer || null;
+    stages[i+1].incoming=transfer || null;
+  }
+  return stages;
+}
+function stageInstruction(stage) {
+  if (!stage.outgoing) {
+    return tr(`Follow the highlighted route to ${placeName(active)}.`,
+      `Ikuti laluan yang ditanda ke ${placeName(active)}.`);
+  }
+  const via=connectorName(stage.outgoing.label);
+  const next=floorName(floors.find(f=>f.id===stage.outgoing.to.floor));
+  return tr(`Follow the highlighted route to ${via}, then continue to ${next}.`,
+    `Ikuti laluan yang ditanda ke ${via}, kemudian teruskan ke ${next}.`);
+}
 function renderRoute(route) {
   const svg = el('route');
   svg.replaceChildren();
-  if (!route) return;
-  const runs = [];
-  for (const node of route.nodes) {
-    let run = runs[runs.length - 1];
-    if (!run || run.floor !== node.floor) {
-      run = { floor: node.floor, nodes: [] };
-      runs.push(run);
-    }
-    run.nodes.push(node);
-  }
-  const points = runs
-    .filter(run => run.floor === floor.id && run.nodes.length > 1)
-    .map(run => run.nodes.map(node => `${node.x},${node.y}`).join(' '));
-  for (const className of ['route-halo', 'route-dots']) {
-    for (const segment of points) {
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-      line.setAttribute('class', className);
-      line.setAttribute('points', segment);
-      svg.append(line);
-    }
+  const stage=buildRouteStages(route)[routeStageIndex];
+  if (!stage || stage.floor!==floor.id || stage.nodes.length<2) return;
+  const points=stage.nodes.map(node=>`${node.x},${node.y}`).join(' ');
+  for (const className of ['route-halo','route-dots']) {
+    const line=svgNode('polyline',{'class':className,points});
+    svg.append(line);
   }
 }
-
 function renderRouteSteps(route) {
-  const list = el('route-steps');
+  const list=el('route-steps');
   list.replaceChildren();
-  if (!route) { list.hidden = true; return; }
-  const addStep = text => {
-    const item = document.createElement('li');
-    item.textContent = text;
-    list.append(item);
-  };
-  const destinationFloor = floorName(floors.find(f=>f.id===active.floor));
-  const dest=placeName(active);
-  if (!route.transitions.length) {
-    addStep(tr(`Follow the highlighted route to ${dest} on ${destinationFloor}.`,
-      `Ikuti laluan yang ditanda ke ${dest} di ${destinationFloor}.`));
-  } else {
-    for (const transition of route.transitions) {
-      const from=floorName(floors.find(f=>f.id===transition.from.floor));
-      const to=floorName(floors.find(f=>f.id===transition.to.floor));
-      const via=connectorName(transition.label);
-      addStep(tr(`Follow the highlighted path to ${via} on ${from}.`,`Ikuti laluan ke ${via} di ${from}.`));
-      addStep(tr(`Take ${via} to ${to}.`,`Gunakan ${via} ke ${to}.`));
-    }
-    addStep(tr(`Continue on ${destinationFloor} to ${dest}.`,`Teruskan di ${destinationFloor} ke ${dest}.`));
+  const stages=buildRouteStages(route);
+  list.hidden=!stages.length;
+  el('stage-navigator').hidden=!stages.length;
+  el('transition-marker').hidden=true;
+  el('arrival-marker').hidden=true;
+  if (!stages.length) return;
+  routeStageIndex=Math.max(0,Math.min(routeStageIndex,stages.length-1));
+  const stage=stages[routeStageIndex];
+  const onStage=stage.floor===floor.id;
+  el('stage-progress').textContent=tr(`Floor ${routeStageIndex+1} of ${stages.length}`,
+    `Aras ${routeStageIndex+1} daripada ${stages.length}`);
+  el('stage-floor').textContent=floorName(floors.find(f=>f.id===stage.floor));
+  el('stage-instruction').textContent=onStage?(routeStageIndex===0
+    ? tr('From ','Dari ')+placeName(origin)+'. '+stageInstruction(stage) : stageInstruction(stage)):
+    tr('You are viewing another floor. Return to the route to continue.','Anda sedang melihat aras lain. Kembali ke laluan untuk meneruskan.');
+  el('previous-stage').hidden=!onStage;
+  el('next-stage').hidden=!onStage;
+  el('resume-stage').hidden=onStage;
+  el('previous-stage').disabled=routeStageIndex===0;
+  el('next-stage').disabled=routeStageIndex===stages.length-1;
+  if (onStage && stage.outgoing) {
+    const marker=el('transition-marker');
+    marker.textContent=tr('Next floor','Aras seterusnya');
+    positionMarker('transition-marker',stage.outgoing.from);
   }
-  list.hidden = false;
+  if (onStage && stage.incoming) {
+    const marker=el('arrival-marker');
+    marker.textContent=tr('Continue here','Sambung di sini');
+    positionMarker('arrival-marker',stage.incoming.to);
+  }
+  stages.forEach((step,i)=>{
+    const item=document.createElement('li');
+    const button=document.createElement('button');
+    button.type='button';
+    if(i===routeStageIndex && onStage)button.setAttribute('aria-current','step');
+    button.textContent=`${i+1}. ${floorName(floors.find(f=>f.id===step.floor))} — ${stageInstruction(step)}`;
+    button.onclick=()=>showRouteStage(i);
+    item.append(button);list.append(item);
+  });
+}
+function showRouteStage(index) {
+  const stages=buildRouteStages(currentRoute);
+  if (!Number.isInteger(index) || index<0 || index>=stages.length)return;
+  routeStageIndex=index;
+  floor=floors.find(f=>f.id===stages[index].floor);
+  renderFloor();
+  renderLocation();
+  resize(1);
+}
+function routeForSelection() {
+  return origin && active && origin.id!==active.id
+    ? shortestPath(`place:${origin.id}`,`place:${active.id}`) : null;
+}
+function updateSheetLabel() {
+  el('navigation-sheet').dataset.expanded=String(sheetExpanded);
+  el('sheet-toggle').setAttribute('aria-expanded',String(sheetExpanded));
+  el('sheet-toggle-label').textContent=sheetExpanded
+    ? tr('Hide search & details','Sembunyikan carian & butiran')
+    : tr('Search & route details','Carian & butiran laluan');
+}
+function setSheetExpanded(expanded) {
+  sheetExpanded=expanded;
+  updateSheetLabel();
+  resize(scale);
 }
 
 function positionMarker(id, place) {
@@ -371,11 +426,16 @@ function positionMarker(id, place) {
 function renderLocation() {
   updateEffectiveOrigin();
   renderOriginOptions();
+  currentRoute=routeForSelection();
+  if (!currentRoute) routeStageIndex=0;
   renderRoute(null);
   renderRouteSteps(null);
+  updateSheetLabel();
+  el('navigation-sheet').dataset.hasRoute=String(Boolean(currentRoute));
+  el('navigation-sheet').dataset.hasDestination=String(Boolean(active));
   positionMarker('destination', null);
   positionMarker('origin', origin);
-  el('origin').dataset.label = tr('You are here','Anda di sini');
+  el('origin').dataset.label = tr('Starting point','Titik permulaan');
   positionMarker('pin', active);
   el('pin').textContent = active?.code || placeName(active);
   const name = placeName(active);
@@ -396,17 +456,17 @@ function renderLocation() {
     } else if (origin.id === active.id) {
       guidance=tr('Origin and destination are the same place.','Titik permulaan dan destinasi adalah tempat yang sama.');
     } else {
-      const route = shortestPath(`place:${origin.id}`, `place:${active.id}`);
+      const route = currentRoute;
       if (!route) {
         guidance=tr('Route unavailable for this room. Its location can still be viewed on the map.','Laluan ke bilik ini belum tersedia. Lokasinya masih boleh dilihat pada peta.');
       } else {
-        renderRoute(route);
         renderRouteSteps(route);
-        const onRoute = route.nodes.some(n=>n.floor===floor.id);
+        renderRoute(route);
+        const onRoute = buildRouteStages(route)[routeStageIndex]?.floor===floor.id;
         positionMarker('destination',active);
         if (active.floor===floor.id) el('pin').hidden=true;
         const preview = onRoute ? tr(`Showing the ${floorName(floor)} route segment.`,`Menunjukkan segmen laluan ${floorName(floor)}.`)
-          : tr('Switch to a floor in the route to view it.','Tukar ke aras dalam laluan untuk melihatnya.');
+          : tr('Return to the route to continue.','Kembali ke laluan untuk meneruskan.');
         guidance=tr('Approximate route. Door positions and walking distances are not verified.','Laluan anggaran. Kedudukan pintu dan jarak berjalan belum disahkan.')+' '+preview;
       }
     }
@@ -449,6 +509,9 @@ function switchFloor(block, level) {
   const next = floors.find(item => item.block === block && item.level === level);
   if (!next) return;
   floor = next;
+  const stages=buildRouteStages(currentRoute);
+  const matches=stages.map((stage,i)=>stage.floor===floor.id?i:-1).filter(i=>i>=0);
+  if (matches.length && !matches.includes(routeStageIndex)) routeStageIndex=matches.reduce((a,b)=>Math.abs(a-routeStageIndex)<=Math.abs(b-routeStageIndex)?a:b);
   scale = 1;
   renderFloor();
   renderLocation();
@@ -456,121 +519,38 @@ function switchFloor(block, level) {
 }
 
 function select(place, moveFocus = false, preserveZoom = false) {
-  active = place;
-  const next = floors.find(item => item.id === place.floor) || floor;
-  const sameFloor = next.id === floor.id;
-  floor = next;
+  active=place;
   updateEffectiveOrigin();
+  routeStageIndex=0;
+  const route=routeForSelection();
+  // Start the guided journey at its first floor, while retaining the chosen destination.
+  const next=floors.find(f=>f.id===(route?.nodes[0]?.floor || place.floor)) || floor;
+  const sameFloor=next.id===floor.id;
+  floor=next;
+  if (sheetExpanded) setSheetExpanded(false);
   renderFloor();
   renderResults();
   renderLocation();
-  const url = new URL(location.href);
-  url.searchParams.set('room', place.id);
-  if (!manualOrigin) url.searchParams.delete('checkpoint');
-  history.replaceState(null, '', url);
-  if (!preserveZoom || !sameFloor) resize(1,place);
+  const url=new URL(location.href);
+  url.searchParams.set('room',place.id);
+  if (!manualOrigin) url.searchParams.delete('start');
+  history.replaceState(null,'',url);
+  if (!preserveZoom || !sameFloor || moveFocus) resize(1);
   if (moveFocus) el('selected').focus({preventScroll:true});
 }
-
-function checkpointLookup(value) {
-  let id = value.trim().toLowerCase();
-  try {
-    const url = new URL(value.trim());
-    if (!['https:', 'http:'].includes(url.protocol) || url.origin !== location.origin) {
-      return { status: 'unknown' };
-    }
-    id = url.searchParams.get('checkpoint')?.toLowerCase();
-  } catch {
-    // Printed checkpoint codes can be entered directly.
-  }
-  const place = places.find(item => item.id === id);
-  if (!place) return { status: 'unknown' };
-  return hasMapPosition(place)
-    ? { status: 'mapped', place }
-    : { status: 'unverified', place };
-}
-
 function setOrigin(place) {
-  manualOrigin = place || null;
+  manualOrigin=place && roomApproaches[place.id] ? place : null;
   updateEffectiveOrigin();
-  const url = new URL(location.href);
-  if (manualOrigin) url.searchParams.set('checkpoint',manualOrigin.id);
-  else url.searchParams.delete('checkpoint');
+  const url=new URL(location.href);
+  if (manualOrigin) url.searchParams.set('start',manualOrigin.id);
+  else url.searchParams.delete('start');
+  url.searchParams.delete('checkpoint');
   history.replaceState(null,'',url);
-  if (manualOrigin && !active) {
-    const next = floors.find(item=>item.id===manualOrigin.floor);
-    if (next) { floor=next;renderFloor();resize(1); }
-  }
+  routeStageIndex=0;
+  const route=routeForSelection();
+  const next=floors.find(f=>f.id===(route?.nodes[0]?.floor || (!active?manualOrigin?.floor:active.floor)));
+  if (next && next.id!==floor.id) { floor=next;renderFloor();resize(1); }
   renderLocation();
-}
-
-function stopCamera() {
-  scanSession++;
-  clearTimeout(scanTimer);
-  stream?.getTracks().forEach(track => track.stop());
-  stream = null;
-  video.srcObject = null;
-  el('camera').hidden = true;
-  el('start-camera').hidden = false;
-  el('start-camera').disabled = false;
-}
-
-async function startCamera() {
-  const status = el('scan-status');
-  if (!window.BarcodeDetector || !navigator.mediaDevices?.getUserMedia) {
-    status.textContent = tr('In-app scanning is unavailable here. Scan the sign with your phone camera or enter its checkpoint code.','Pengimbasan dalam aplikasi tidak tersedia. Gunakan kamera telefon atau masukkan kod lokasi.');
-    return;
-  }
-
-  const session = ++scanSession;
-  el('start-camera').disabled = true;
-  status.textContent = tr('Opening camera…','Membuka kamera…');
-
-  try {
-    const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-    const cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-    if (session !== scanSession) {
-      cameraStream.getTracks().forEach(track => track.stop());
-      return;
-    }
-    stream = cameraStream;
-    video.srcObject = stream;
-    await video.play();
-    if (session !== scanSession) return;
-    el('camera').hidden = false;
-    el('start-camera').hidden = true;
-    status.textContent = tr('Hold the QR code inside the frame.','Letakkan kod QR di dalam bingkai.');
-
-    async function scanFrame() {
-      try {
-        const codes = await detector.detect(video);
-        if (session !== scanSession) return;
-        const lookups = codes.map(code => checkpointLookup(code.rawValue));
-        const checkpoint = lookups.find(item => item.status === 'mapped');
-        if (checkpoint) {
-          setOrigin(checkpoint.place);
-          scanner.close();
-          return;
-        }
-        if (lookups.some(item => item.status === 'unverified')) {
-          status.textContent = tr('This checkpoint has no verified floor or map position, so it cannot be used as a starting point.','Lokasi ini tiada aras atau kedudukan peta yang disahkan.');
-        } else if (codes.length) {
-          status.textContent = tr('This QR code does not match a UM-NAV checkpoint.','Kod QR ini tidak sepadan dengan lokasi UM-NAV.');
-        }
-        scanTimer = setTimeout(scanFrame, 200);
-      } catch {
-        if (session !== scanSession) return;
-        stopCamera();
-        status.textContent = tr('The QR reader could not read the camera feed. Try again or enter the checkpoint code.','Pengimbas QR tidak dapat membaca kamera. Cuba lagi atau masukkan kod lokasi.');
-      }
-    }
-
-    scanFrame();
-  } catch {
-    if (session !== scanSession) return;
-    stopCamera();
-    status.textContent = tr('Could not open the QR camera. Check camera access or enter the checkpoint code.','Kamera QR tidak dapat dibuka. Semak kebenaran kamera atau masukkan kod lokasi.');
-  }
 }
 
 el('search').addEventListener('input', renderResults);
@@ -592,40 +572,21 @@ el('levels').addEventListener('click', event => {
   switchFloor(floor.block, button.dataset.level);
 });
 
-el('scan').onclick = () => {
-  el('scan-status').textContent = '';
-  el('checkpoint').value = '';
-  scanner.showModal();
-};
 el('origin-select').addEventListener('change',event=>{
   setOrigin(places.find(p=>p.id===event.target.value) || null);
 });
 el('language-toggle').addEventListener('click',()=>{
-  language = tr('ms','en');
+  language=tr('ms','en');
   try { localStorage.setItem('um-nav-language',language); } catch {}
   applyLanguage();
   renderFloor();
   renderResults();
   renderLocation();
-  el('scan-status').textContent='';
 });
-el('start-camera').onclick = startCamera;
-scanner.addEventListener('close', stopCamera);
-window.addEventListener('pagehide', stopCamera);
-el('checkpoint-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const checkpoint = checkpointLookup(el('checkpoint').value);
-  if (checkpoint.status === 'unverified') {
-    el('scan-status').textContent = placeName(checkpoint.place)+' · '+tr('No verified map position.','Tiada kedudukan peta yang disahkan.');
-    return;
-  }
-  if (checkpoint.status !== 'mapped') {
-    el('scan-status').textContent = tr('Unknown checkpoint. Check the code printed on the sign.','Kod lokasi tidak dikenali. Semak kod pada papan tanda.');
-    return;
-  }
-  setOrigin(checkpoint.place);
-  scanner.close();
-});
+el('sheet-toggle').onclick=()=>setSheetExpanded(!sheetExpanded);
+el('previous-stage').onclick=()=>showRouteStage(routeStageIndex-1);
+el('next-stage').onclick=()=>showRouteStage(routeStageIndex+1);
+el('resume-stage').onclick=()=>showRouteStage(routeStageIndex);
 
 el('zoom').onclick = () => resize(scale * 1.5);
 el('out').onclick = () => resize(scale / 1.5);
@@ -708,6 +669,7 @@ viewport.addEventListener('keydown',event=>{
 });
 el('share').onclick = async () => {
   const url = new URL(location.href);
+  url.searchParams.delete('start');
   url.searchParams.delete('checkpoint');
   try {
     await navigator.clipboard.writeText(url.href);
@@ -718,6 +680,7 @@ el('share').onclick = async () => {
 };
 el('clear-route').onclick = () => {
   active = null;
+  routeStageIndex=0;
   renderResults();
   renderLocation();
   const url = new URL(location.href);
@@ -725,21 +688,25 @@ el('clear-route').onclick = () => {
   history.replaceState(null, '', url);
 };
 window.addEventListener('resize', () => resize(scale));
+// Mobile sheet expansion and browser chrome can change map height without a window resize.
+if (typeof ResizeObserver !== 'undefined') {
+  let lastWidth=0,lastHeight=0;
+  new ResizeObserver(()=>{
+    if (viewport.clientWidth===lastWidth && viewport.clientHeight===lastHeight) return;
+    lastWidth=viewport.clientWidth;lastHeight=viewport.clientHeight;
+    resize(scale);
+  }).observe(viewport);
+}
 
 applyLanguage();
 renderFloor();
 renderLocation();
 resize(1);
 const params = new URL(location.href).searchParams;
-const checkpoint = params.get('checkpoint');
-const initial = places.find(place => place.id === params.get('room'));
-const initialCheckpoint = checkpoint && checkpointLookup(checkpoint);
-if (initialCheckpoint?.status === 'mapped') setOrigin(initialCheckpoint.place);
+// Existing bookmarked checkpoint URLs are accepted as an ordinary starting room,
+// but no scanner, checkpoint signage, camera permissions or code entry remain.
+const initialStart=places.find(p=>p.id===(params.get('start') || params.get('checkpoint')) && roomApproaches[p.id]);
+const initial=places.find(p=>p.id===params.get('room'));
+if (initialStart) setOrigin(initialStart);
 if (initial) select(initial);
-if (initialCheckpoint?.status === 'unverified') {
-  el('location-status').textContent = placeName(initialCheckpoint.place)+' · '+tr('No verified map position.','Tiada kedudukan peta yang disahkan.');
-} else if (checkpoint && initialCheckpoint?.status !== 'mapped') {
-  el('location-status').textContent = tr('Unknown checkpoint. Scan a UM-NAV sign or enter its code.','Kod lokasi tidak dikenali. Imbas tanda UM-NAV atau masukkan kodnya.');
-} else if (params.has('room') && !initial) {
-  el('location-status').textContent = tr('Unknown room link. Search for a room above.','Pautan bilik tidak dikenali. Cari bilik di atas.');
-}
+if (params.has('room') && !initial) el('location-status').textContent=tr('Unknown room link. Search for a room in the planner.','Pautan bilik tidak dikenali. Cari bilik dalam perancang.');

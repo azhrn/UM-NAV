@@ -10,7 +10,7 @@ and Block B, instead of relying on unfamiliar room names or asking for direction
 - Make the faculty's six floor plans easy to explore on a phone.
 - Let students search for a room or select it directly on an interactive map.
 - Provide a route from the destination block's main entrance by default, with the
-  option to choose a different starting point or scan a location QR code.
+  option to choose a different starting point manually.
 - Support both English and Bahasa Melayu, including map labels and route instructions.
 - Preserve the faculty-approved floor plan geometry, while keeping the interface
   accessible in the original light theme or optional dark theme.
@@ -19,7 +19,11 @@ and Block B, instead of relying on unfamiliar room names or asking for direction
 
 - Six floor maps: Ground, Floor 1 and Floor 2 for each block.
 - Clickable room regions and labels, searchable room names and codes, and floor browsing.
-- Automatic or manually selected origin; optional QR checkpoint scanning and manual code entry.
+- Automatic or manually selected starting point; no camera or physical checkpoints required.
+- Interactive floor-by-floor directions with previous/next controls, connector markers,
+  and a route-stage list.
+- Collapsible mobile bottom sheet for the route planner, with the current stage
+  always available while exploring the map.
 - Approximate multi-floor and inter-block routes for 28 priority destinations.
 - Correct bridge connection between Block A Floor 1 and Block B Floor 2.
 - Mouse-wheel, pinch and button zoom; drag to pan the map.
@@ -32,6 +36,8 @@ UM-NAV uses a lightweight graph of corridor waypoints, room approaches, stairs, 
 and the bridge. Dijkstra's shortest-path algorithm finds a route between connected
 locations. Map geometry is separate from the searchable room and route data, so the
 application can be maintained without redrawing the approved floor plans.
+Routes are displayed as consecutive floor stages, with the current stage highlighted
+on the map and instructions for the next stairs, lift or bridge connection.
 
 The six original SVGs are preserved in `site/maps/`. Their outlined text was exported
 as vector paths; generated `.geometry.svg` files retain the walls and symbols while
@@ -49,8 +55,8 @@ Netlify serves the `site/` directory (configured in `netlify.toml`).
 | --- | --- |
 | `site/index.html` | App interface |
 | `site/style.css` | Responsive styling and two themes |
-| `site/app.js` | Search, interaction, navigation, zoom and QR logic |
-| `site/places.js` | Floor registry and existing room/checkpoint IDs |
+| `site/app.js` | Search, interaction, route stages, mobile sheet and zoom |
+| `site/places.js` | Floor registry and existing room and entrance IDs |
 | `site/map-data.js` | Localized map labels and selectable room areas |
 | `site/graph.js` | Route waypoints, connections and priority room approaches |
 | `site/i18n.js` / `site/theme.js` | Language and theme preferences |
@@ -73,8 +79,8 @@ the available floor plans, and door locations, accessible routes and walking dis
 must be confirmed in person before use as definitive walking instructions.
 The translated map labels and selectable regions should also be reviewed by the faculty.
 
-The web app is not a real-time positioning system. QR signs identify fixed known
-locations; a QR camera scan is optional and depends on browser support and permission.
+The web app is not a real-time positioning system. Students confirm their starting
+point themselves; the automatic origin is only an assumption, not a live location.
 
 ## Contributors and map credits
 

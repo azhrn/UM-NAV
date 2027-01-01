@@ -38,7 +38,7 @@ const ctx=vm.createContext({
   console,URL,clearTimeout,setTimeout,navigator:{}
 });
 vm.runInContext(['places.js','map-data.js','i18n.js','graph.js','app.js'].map(read).join('\n'),ctx);
-const state=()=>vm.runInContext('({floor:floor.id,active:active?.id,origin:origin?.id,manual:manualOrigin?.id,scale,language})',ctx);
+const state=()=>vm.runInContext('({floor:floor.id,active:active?.id,origin:origin?.id,manual:manualOrigin?.id,scale,language,routeStageIndex,sheetExpanded,stages:buildRouteStages(currentRoute).map(s=>s.floor)})',ctx);
 const event=(target)=>({target,preventDefault(){}});
 const clickMap=id=>{
   const target=els['map-labels'].children.find(e=>e.dataset.place===id);
@@ -50,7 +50,31 @@ clickMap('b1-mm7');assert.equal(state().active,'b1-mm7');assert.equal(state().or
 assert.ok(els.route.children.length>0 || els['route-steps'].children.length>0);
 els['origin-select'].listeners.change({target:{value:'a-ground-entrance-lby'}});
 assert.equal(state().origin,'a-ground-entrance-lby');assert.equal(state().manual,'a-ground-entrance-lby');
-assert.ok(els['route-steps'].children.some(e=>/bridge/i.test(e.textContent)));
+assert.ok(els['route-steps'].children.some(e=>/bridge/i.test(e.children[0].textContent)));
+assert.equal(state().floor,'a-ground');
+assert.equal(state().routeStageIndex,0);
+assert.equal(els['stage-navigator'].hidden,false);
+assert.equal(els['previous-stage'].disabled,true);
+assert.equal(els['transition-marker'].hidden,false);
+const stages=Array.from(state().stages);
+assert.ok(stages.includes('a-floor1') && stages.includes('b-floor2') && stages.at(-1)==='b1');
+for(let i=1;i<stages.length;i++){
+  els['next-stage'].onclick();
+  assert.equal(state().floor,stages[i]);assert.equal(state().routeStageIndex,i);
+  assert.equal(els['arrival-marker'].hidden,false);
+}
+assert.equal(els['next-stage'].disabled,true);
+assert.equal(els.destination.hidden,false);
+els['previous-stage'].onclick();assert.equal(state().floor,stages.at(-2));
+els['route-steps'].children[0].children[0].onclick();assert.equal(state().floor,'a-ground');
+els.blocks.listeners.click(event(els.blocks.children[1]));
+// If the browsed floor is not on the route, the resume control restores the selected stage.
+if(!stages.includes(state().floor)){
+  assert.equal(els['resume-stage'].hidden,false);els['resume-stage'].onclick();assert.equal(state().floor,'a-ground');
+}
+els['sheet-toggle'].onclick();assert.equal(state().sheetExpanded,true);
+assert.equal(els['sheet-toggle'].getAttribute('aria-expanded'),'true');
+els['sheet-toggle'].onclick();assert.equal(state().sheetExpanded,false);
 els['origin-select'].listeners.change({target:{value:''}});
 assert.equal(state().origin,'b1-main');assert.equal(state().manual,undefined);
 els.blocks.listeners.click(event(els.blocks.children[0]));els.levels.listeners.click(event(els.levels.children[0]));
@@ -58,7 +82,7 @@ clickMap('a-ground-bilik-kuliah-1');assert.equal(state().origin,'a-ground-entran
 els['language-toggle'].listeners.click();assert.equal(state().language,'ms');assert.equal(prefs.get('um-nav-language'),'ms');
 assert.ok(els.selected.textContent.includes('Bilik Kuliah'));
 assert.ok(els['origin-hint'].textContent.includes('Pintu Masuk Utama Blok A'));
-assert.ok(els['route-steps'].children.some(e=>/Ikuti/i.test(e.textContent)));
+assert.ok(els['route-steps'].children.some(e=>/Ikuti/i.test(e.children[0].textContent)));
 els['language-toggle'].listeners.click();assert.equal(state().language,'en');
 els.viewport.listeners.wheel({deltaY:-300,deltaMode:0,clientX:150,clientY:150,preventDefault(){}});
 assert.ok(state().scale>1);els.fit.onclick();assert.equal(state().scale,1);
@@ -71,8 +95,10 @@ els.viewport.listeners.pointerup(touch(1,100,100));els.viewport.listeners.pointe
 els.fit.onclick();assert.equal(state().scale,1);
 els.search.value='Robotics Lab';els.search.listeners.input();assert.ok(els.results.children.length>0);
 els.search.value='Makmal Robotik';els.search.listeners.input();assert.ok(els.results.children.length>0);
-els.scan.onclick();assert.equal(els.scanner.open,true);
-els.checkpoint.value='b1-main';els['checkpoint-form'].listeners.submit({preventDefault(){}});
-assert.equal(state().origin,'b1-main');assert.equal(els.scanner.open,false);
+assert.ok(!els.scan && !els.scanner && !els['checkpoint-form']);
+assert.doesNotMatch(read('app.js'),/getUserMedia|BarcodeDetector/);
+els['origin-select'].listeners.change({target:{value:'b1-main'}});
+assert.equal(state().origin,'b1-main');
+assert.equal(new URL(location.href).searchParams.get('start'),'b1-main');
 els['clear-route'].onclick();assert.equal(state().active,undefined);assert.equal(state().origin,'b1-main');
-console.log('PASS: map click, automatic block entrance, explicit start, bridge route, bilingual labels and instructions, wheel and pinch zoom, bilingual search, QR code entry, clear destination');
+console.log('PASS: map click, automatic block entrance, explicit start, bridge route, bilingual labels and instructions, wheel and pinch zoom, bilingual search, stage navigation, route markers, mobile sheet toggle, no QR scanner, clear destination');

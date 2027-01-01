@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff7ef">
   <title>UM-NAV · Campus wayfinding</title>
   <script src="theme.js"></script>
@@ -28,34 +28,6 @@
     </div>
   </header>
   <main>
-    <section class="panel search-panel" aria-labelledby="search-title">
-      <h1 id="search-title" data-ms="Rancang laluan">Plan your route</h1>
-      <div class="route-fields">
-        <label for="origin-select" data-ms="Titik permulaan">Starting point</label>
-        <select id="origin-select"></select>
-        <p id="origin-hint" class="muted"></p>
-        <button id="scan" type="button" aria-haspopup="dialog" data-ms="Imbas kod QR (pilihan)">Scan location QR (optional)</button>
-      </div>
-      <div class="destination-field">
-        <label for="search" data-ms="Destinasi">Destination</label>
-        <p id="destination-hint" class="muted" data-ms="Ketik bilik pada peta atau cari di bawah.">Tap a room on the map or search below.</p>
-      </div>
-      
-      <input type="search" id="search" placeholder="Search by room code or name" data-ms-placeholder="Cari mengikut kod atau nama bilik" autocomplete="off">
-      <div id="filters" class="filters" role="group" aria-label="Filter rooms" data-ms-aria-label="Tapis bilik">
-        <button data-filter="all" aria-pressed="true" data-ms="Semua">All</button>
-        <button data-filter="lecture" aria-pressed="false" data-ms="Dewan kuliah">Lecture halls</button>
-        <button data-filter="lab" aria-pressed="false" data-ms="Makmal">Labs</button>
-        <button data-filter="toilet" aria-pressed="false" data-ms="Tandas">Toilets</button>
-      </div>
-      <p id="results-status" class="muted" role="status"></p>
-      <div id="results" class="place-list"></div>
-      <details>
-        <summary data-ms="Lihat tempat di aras ini">Browse places on this floor</summary>
-        <div id="directory" class="place-list"></div>
-      </details>
-    </section>
-
     <section class="map-section" aria-labelledby="floor">
       <div class="map-panel">
         <h2 id="floor"></h2>
@@ -78,6 +50,8 @@
             <span id="origin" hidden aria-hidden="true"></span>
             <span id="destination" title="Destination" data-ms-title="Destinasi" hidden aria-hidden="true">D</span>
             <span id="pin" hidden aria-hidden="true"></span>
+            <span id="transition-marker" hidden aria-hidden="true"></span>
+            <span id="arrival-marker" hidden aria-hidden="true"></span>
           </div>
         </div>
         <div class="controls" role="group" aria-label="Map zoom" data-ms-aria-label="Zum peta">
@@ -86,40 +60,70 @@
           <button id="fit" data-ms="Muat peta">Fit floor</button>
         </div>
       </div>
-      <div class="panel room-card">
-        <div>
-          <h2 id="selected" tabindex="-1">Floor overview</h2>
-          <p id="location-status" class="muted" role="status">Select a room to see its location.</p>
-          <ol id="route-steps" class="route-steps" hidden></ol>
-        </div>
-        <div class="room-actions">
-          <button id="clear-route" type="button" aria-label="Clear destination and route; keep starting point" data-ms-aria-label="Kosongkan destinasi dan laluan; kekalkan titik permulaan" hidden data-ms="Kosongkan laluan">Clear route</button>
-          <button id="share" class="primary" hidden data-ms="Salin pautan">Copy link</button>
-        </div>
-      </div>
       <small class="map-note" data-ms="Pelan skematik. Ikuti papan tanda bilik.">Schematic floor plan. Follow the posted room signs.</small>
     </section>
-  </main>
-
-  <dialog id="scanner" aria-labelledby="scanner-title">
-    <div class="dialog-heading">
-      <h2 id="scanner-title" data-ms="Imbas kod QR lokasi">Scan a location QR</h2>
-      <form method="dialog"><button aria-label="Close scanner" data-ms-aria-label="Tutup pengimbas">×</button></form>
-    </div>
-    <p class="muted" data-ms="Imbas papan tanda QR UM-NAV atau masukkan kod lokasinya.">Scan a UM-NAV QR sign or enter its location code.</p>
-    <div id="camera" class="camera" hidden>
-      <video id="video" playsinline muted aria-label="Camera preview" data-ms-aria-label="Pratonton kamera"></video>
-      <div class="viewfinder" aria-hidden="true"></div>
-    </div>
-    <p id="scan-status" class="muted" role="status"></p>
-    <button id="start-camera" class="primary" data-ms="Buka kamera">Open camera</button>
-    <form id="checkpoint-form">
-      <label for="checkpoint" data-ms="Atau masukkan kod lokasi">Or enter the checkpoint code</label>
-      <div class="checkpoint-row">
-        <input id="checkpoint" placeholder="e.g. b1-main" data-ms-placeholder="cth. b1-main" autocomplete="off" autocapitalize="off">
-        <button type="submit" data-ms="Tetapkan lokasi">Set location</button>
+    <section id="navigation-sheet" class="navigation-sheet" data-expanded="false" aria-label="Route planner" data-ms-aria-label="Perancang laluan">
+      <button id="sheet-toggle" type="button" aria-expanded="false" aria-controls="sheet-details route-extra">
+        <span class="sheet-handle" aria-hidden="true"></span>
+        <span id="sheet-toggle-label">Search &amp; route details</span>
+        <span class="sheet-chevron" aria-hidden="true">⌃</span>
+      </button>
+      <div id="sheet-details" class="sheet-details">
+    <section class="panel search-panel" aria-labelledby="search-title">
+      <h1 id="search-title" data-ms="Rancang laluan">Plan your route</h1>
+      <div class="route-fields">
+        <label for="origin-select" data-ms="Titik permulaan">Starting point</label>
+        <select id="origin-select"></select>
+        <p id="origin-hint" class="muted"></p>
       </div>
-    </form>
-  </dialog>
+      <div class="destination-field">
+        <label for="search" data-ms="Destinasi">Destination</label>
+        <p id="destination-hint" class="muted" data-ms="Ketik bilik pada peta atau cari di bawah.">Tap a room on the map or search below.</p>
+      </div>
+      
+      <input type="search" id="search" placeholder="Search by room code or name" data-ms-placeholder="Cari mengikut kod atau nama bilik" autocomplete="off">
+      <div id="filters" class="filters" role="group" aria-label="Filter rooms" data-ms-aria-label="Tapis bilik">
+        <button data-filter="all" aria-pressed="true" data-ms="Semua">All</button>
+        <button data-filter="lecture" aria-pressed="false" data-ms="Dewan kuliah">Lecture halls</button>
+        <button data-filter="lab" aria-pressed="false" data-ms="Makmal">Labs</button>
+        <button data-filter="toilet" aria-pressed="false" data-ms="Tandas">Toilets</button>
+      </div>
+      <p id="results-status" class="muted" role="status"></p>
+      <div id="results" class="place-list"></div>
+      <details>
+        <summary data-ms="Lihat tempat di aras ini">Browse places on this floor</summary>
+        <div id="directory" class="place-list"></div>
+      </details>
+    </section>
+
+      </div>
+      <div class="panel room-card" id="room-card">
+        <div class="room-heading">
+          <h2 id="selected" tabindex="-1">Floor overview</h2>
+          <p id="location-status" class="muted" role="status">Select a room to see its location.</p>
+        </div>
+        <section id="stage-navigator" class="stage-navigator" aria-label="Route stages" data-ms-aria-label="Peringkat laluan" hidden>
+          <div class="stage-header">
+            <strong id="stage-progress" aria-live="polite"></strong>
+            <span id="stage-floor"></span>
+          </div>
+          <p id="stage-instruction" aria-live="polite"></p>
+          <p id="stage-caution" class="muted" data-ms="Laluan anggaran — semak papan tanda.">Approximate route — follow posted signs.</p>
+          <div class="stage-controls">
+            <button id="previous-stage" type="button" data-ms="Aras sebelumnya">Previous floor</button>
+            <button id="next-stage" type="button" class="primary" data-ms="Aras seterusnya">Next floor</button>
+            <button id="resume-stage" type="button" class="primary" hidden data-ms="Kembali ke laluan">Return to route</button>
+          </div>
+        </section>
+        <div id="route-extra" class="route-extra">
+          <ol id="route-steps" class="route-steps" aria-label="All route stages" data-ms-aria-label="Semua peringkat laluan" hidden></ol>
+          <div class="room-actions">
+            <button id="clear-route" type="button" aria-label="Clear destination and route; keep starting point" data-ms-aria-label="Kosongkan destinasi dan laluan; kekalkan titik permulaan" hidden data-ms="Kosongkan laluan">Clear route</button>
+            <button id="share" class="primary" hidden data-ms="Salin pautan">Copy link</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

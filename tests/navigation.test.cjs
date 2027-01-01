@@ -7,8 +7,8 @@ const read = file => fs.readFileSync(path.join(site, file), 'utf8');
 const app = read('app.js');
 const context = vm.createContext({document:{getElementById:()=>({})},console, URL});
 vm.runInContext(read('places.js')+'\n'+read('map-data.js')+'\n'+read('i18n.js')+'\n'+read('graph.js')+'\n'+app.slice(0,app.indexOf('function renderRoute(')), context);
-const {floors,places,roomApproaches,routingGraph,shortestPath,searchable,normalize,defaultOrigin,mapLabels} =
-  vm.runInContext('({floors,places,roomApproaches,routingGraph,shortestPath,searchable,normalize,defaultOrigin,mapLabels})',context);
+const {floors,places,roomApproaches,routingGraph,shortestPath,searchable,normalize,defaultOrigin,mapLabels,buildRouteStages} =
+  vm.runInContext('({floors,places,roomApproaches,routingGraph,shortestPath,searchable,normalize,defaultOrigin,mapLabels,buildRouteStages})',context);
 const entries = ['a-ground-entrance-lby','b1-main'];
 const priorities = Object.keys(roomApproaches).filter(id=>!entries.includes(id));
 assert.equal(priorities.length,28);
@@ -42,6 +42,16 @@ for (const destination of places.filter(p=>p.floor)) {
   assert.equal(defaultOrigin(destination).id,block==='a'?'a-ground-entrance-lby':'b1-main');
 }
 assert.equal(defaultOrigin(null),null);
+function verifyStages(route) {
+  const stages=buildRouteStages(route);
+  assert.equal(stages.length,route.transitions.length+1);
+  assert.deepEqual(Array.from(stages.flatMap(s=>s.nodes),n=>n.id),Array.from(route.nodes,n=>n.id));
+  stages.forEach((stage,i)=>{
+    assert.ok(stage.nodes.every(n=>n.floor===stage.floor));
+    assert.equal(stage.incoming?.from.id,i?route.transitions[i-1].from.id:undefined);
+    assert.equal(stage.outgoing?.to.id,i<stages.length-1?route.transitions[i].to.id:undefined);
+  });
+}
 let count=0;
 for(const start of entries)for(const end of priorities){
   const route=shortestPath('place:'+start,'place:'+end);
@@ -51,11 +61,11 @@ for(const start of entries)for(const end of priorities){
   const bridges=route.transitions.filter(t=>t.type==='bridge');
   assert.equal(bridges.length,a.block===b.block?0:1,start+' → '+end);
   for(const t of bridges)assert.deepEqual([t.from.floor,t.to.floor].sort(),['a-floor1','b-floor2']);
-  count++;
+  verifyStages(route);count++;
 }
 let roomPairs=0;
 for(const start of priorities)for(const end of priorities)if(start!==end){
-  assert.ok(shortestPath('place:'+start,'place:'+end),start+' → '+end);
+  const route=shortestPath('place:'+start,'place:'+end); assert.ok(route,start+' → '+end); verifyStages(route);
   roomPairs++;
 }
 console.log('PASS: six SVG viewBoxes, unique room IDs/codes, search aliases, graph bounds, '+count+' entrance routes and '+roomPairs+' room-to-room routes; confirmed bridge only.');
