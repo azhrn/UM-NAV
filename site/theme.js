@@ -14,7 +14,7 @@
     root.dataset.theme = theme;
     const dark = theme === 'dark';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = dark ? '#111923' : '#fff7ef';
+    if (meta) meta.content = dark ? '#161618' : '#f6f6f7';
     const button = document.getElementById('theme-toggle');
     if (button) {
       button.setAttribute('aria-pressed', String(dark));

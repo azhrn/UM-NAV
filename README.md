@@ -22,10 +22,10 @@ and Block B, instead of relying on unfamiliar room names or asking for direction
 - Automatic or manually selected starting point; no camera or physical checkpoints required.
 - Interactive floor-by-floor directions with previous/next controls, connector markers,
   and a route-stage list.
-- Collapsible mobile bottom sheet for the route planner, with the current stage
-  always available while exploring the map.
+- Room search above the map on mobile, with a collapsible section for the starting point and route details.
 - Approximate multi-floor and inter-block routes for 28 priority destinations.
-- Correct bridge connection between Block A Floor 1 and Block B Floor 2.
+- Ground-floor passage between Blocks A and B when a route starts or ends on the ground floor.
+  The upper-floor bridge remains available for routes between upper floors.
 - Mouse-wheel, pinch and button zoom; drag to pan the map.
 - English/Bahasa Melayu language switch and light/dark mode, with saved preferences.
 - Shareable room links, without requiring a student login.
@@ -33,11 +33,12 @@ and Block B, instead of relying on unfamiliar room names or asking for direction
 ## How navigation works
 
 UM-NAV uses a lightweight graph of corridor waypoints, room approaches, stairs, lifts
-and the bridge. Dijkstra's shortest-path algorithm finds a route between connected
+the ground-floor passage, and the bridge. Dijkstra's shortest-path algorithm finds a route between connected
 locations. Map geometry is separate from the searchable room and route data, so the
 application can be maintained without redrawing the approved floor plans.
 Routes are displayed as consecutive floor stages, with the current stage highlighted
-on the map and instructions for the next stairs, lift or bridge connection.
+on the map and instructions for the next stairs, lift, passage or bridge connection.
+Exact door placement and the ground crossing exit on Block B should be checked during a walkthrough.
 
 The six original SVGs are preserved in `site/maps/`. Their outlined text was exported
 as vector paths; generated `.geometry.svg` files retain the walls and symbols while

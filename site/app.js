@@ -252,7 +252,10 @@ function buildRoutingGraph() {
 const routingGraph = buildRoutingGraph();
 
 function shortestPath(startId, targetId) {
-  if (!routingGraph.nodes.has(startId) || !routingGraph.nodes.has(targetId)) return null;
+  const start = routingGraph.nodes.get(startId);
+  const target = routingGraph.nodes.get(targetId);
+  if (!start || !target) return null;
+  const groundEndpoints = [start, target].filter(node => node.floor.endsWith('-ground')).length;
   const distances = new Map([...routingGraph.nodes.keys()].map(id => [id, Infinity]));
   const previous = new Map();
   const visited = new Set();
@@ -271,6 +274,8 @@ function shortestPath(startId, targetId) {
     visited.add(current);
     for (const edge of routingGraph.edges.get(current)) {
       if (visited.has(edge.to)) continue;
+      if (edge.transition && groundEndpoints === 2 && edge.transition.type !== 'passage') continue;
+      if (edge.transition?.type === 'bridge' && groundEndpoints === 1) continue;
       const nextDistance = currentDistance + edge.weight;
       if (nextDistance < distances.get(edge.to)) {
         distances.set(edge.to, nextDistance);
@@ -325,11 +330,15 @@ function buildRouteStages(route) {
 }
 function stageInstruction(stage) {
   if (!stage.outgoing) {
-    return tr(`Follow the highlighted route to ${placeName(active)}.`,
-      `Ikuti laluan yang ditanda ke ${placeName(active)}.`);
+    return tr(`Follow the highlighted route to the entrance of ${placeName(active)}.`,
+      `Ikuti laluan yang ditanda ke pintu masuk ${placeName(active)}.`);
   }
   const via=connectorName(stage.outgoing.label);
   const next=floorName(floors.find(f=>f.id===stage.outgoing.to.floor));
+  if (stage.outgoing.type === 'passage') {
+    return tr(`Follow the highlighted route to the exit, then take the ground-floor passage to ${next}.`,
+      `Ikuti laluan yang ditanda ke pintu keluar, kemudian ikut laluan aras bawah ke ${next}.`);
+  }
   return tr(`Follow the highlighted route to ${via}, then continue to ${next}.`,
     `Ikuti laluan yang ditanda ke ${via}, kemudian teruskan ke ${next}.`);
 }
@@ -362,6 +371,10 @@ function renderRouteSteps(route) {
   el('stage-instruction').textContent=onStage?(routeStageIndex===0
     ? tr('From ','Dari ')+placeName(origin)+'. '+stageInstruction(stage) : stageInstruction(stage)):
     tr('You are viewing another floor. Return to the route to continue.','Anda sedang melihat aras lain. Kembali ke laluan untuk meneruskan.');
+  const nextIsPassage = stage.outgoing?.type === 'passage';
+  const previousIsPassage = stage.incoming?.type === 'passage';
+  el('next-stage').textContent = nextIsPassage ? tr('Next block','Blok seterusnya') : tr('Next floor','Aras seterusnya');
+  el('previous-stage').textContent = previousIsPassage ? tr('Previous block','Blok sebelumnya') : tr('Previous floor','Aras sebelumnya');
   el('previous-stage').hidden=!onStage;
   el('next-stage').hidden=!onStage;
   el('resume-stage').hidden=onStage;
@@ -369,7 +382,7 @@ function renderRouteSteps(route) {
   el('next-stage').disabled=routeStageIndex===stages.length-1;
   if (onStage && stage.outgoing) {
     const marker=el('transition-marker');
-    marker.textContent=tr('Next floor','Aras seterusnya');
+    marker.textContent=nextIsPassage ? tr('Cross to next block','Lintas ke blok seterusnya') : tr('Next floor','Aras seterusnya');
     positionMarker('transition-marker',stage.outgoing.from);
   }
   if (onStage && stage.incoming) {
@@ -404,8 +417,8 @@ function updateSheetLabel() {
   el('navigation-sheet').dataset.expanded=String(sheetExpanded);
   el('sheet-toggle').setAttribute('aria-expanded',String(sheetExpanded));
   el('sheet-toggle-label').textContent=sheetExpanded
-    ? tr('Hide search & details','Sembunyikan carian & butiran')
-    : tr('Search & route details','Carian & butiran laluan');
+    ? tr('Hide route details','Sembunyikan butiran laluan')
+    : tr('Starting point & route details','Titik permulaan & butiran laluan');
 }
 function setSheetExpanded(expanded) {
   sheetExpanded=expanded;
@@ -434,7 +447,7 @@ function renderLocation() {
   el('navigation-sheet').dataset.hasRoute=String(Boolean(currentRoute));
   el('navigation-sheet').dataset.hasDestination=String(Boolean(active));
   positionMarker('destination', null);
-  positionMarker('origin', origin);
+  positionMarker('origin', routingGraph.nodes.get(`place:${origin?.id}`) || origin);
   el('origin').dataset.label = tr('Starting point','Titik permulaan');
   positionMarker('pin', active);
   el('pin').textContent = active?.code || placeName(active);
@@ -463,7 +476,8 @@ function renderLocation() {
         renderRouteSteps(route);
         renderRoute(route);
         const onRoute = buildRouteStages(route)[routeStageIndex]?.floor===floor.id;
-        positionMarker('destination',active);
+        const isFinalStage = onRoute && routeStageIndex === route.transitions.length;
+        positionMarker('destination', isFinalStage ? route.nodes.at(-1) : null);
         if (active.floor===floor.id) el('pin').hidden=true;
         const preview = onRoute ? tr(`Showing the ${floorName(floor)} route segment.`,`Menunjukkan segmen laluan ${floorName(floor)}.`)
           : tr('Return to the route to continue.','Kembali ke laluan untuk meneruskan.');
@@ -481,7 +495,10 @@ function renderLocation() {
 
 function fitWidth() {
   if (!viewport.clientWidth || !viewport.clientHeight) return 0;
-  return Math.min(viewport.clientWidth, viewport.clientHeight * floor.width / floor.height);
+  const style = getComputedStyle(viewport);
+  const width = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const height = viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  return Math.max(0, Math.min(width, height * floor.width / floor.height));
 }
 
 function resize(next, target) {
@@ -490,15 +507,18 @@ function resize(next, target) {
   const oldWidth = drawing.offsetWidth || baseWidth;
   const oldHeight = oldWidth * floor.height / floor.width;
   const targetHasCoordinates = target && Number.isFinite(target.x) && Number.isFinite(target.y);
-  const cx = targetHasCoordinates ? target.x / floor.width : (viewport.scrollLeft + viewport.clientWidth / 2) / oldWidth;
-  const cy = targetHasCoordinates ? target.y / floor.height : oldHeight <= viewport.clientHeight
-    ? .5 : (viewport.scrollTop + viewport.clientHeight / 2) / oldHeight;
+  const oldBounds = drawing.getBoundingClientRect();
+  const viewportBounds = viewport.getBoundingClientRect();
+  const centerX = viewportBounds.left + viewport.clientWidth / 2;
+  const centerY = viewportBounds.top + viewport.clientHeight / 2;
+  const cx = targetHasCoordinates ? target.x / floor.width : (centerX - oldBounds.left) / oldWidth;
+  const cy = targetHasCoordinates ? target.y / floor.height : (centerY - oldBounds.top) / oldHeight;
   scale = Math.max(1, Math.min(6, next));
   drawing.style.width = `${baseWidth * scale}px`;
-  const width = drawing.offsetWidth;
+  const bounds = drawing.getBoundingClientRect();
   viewport.scrollTo({
-    left: cx * width - viewport.clientWidth / 2,
-    top: cy * width * floor.height / floor.width - viewport.clientHeight / 2,
+    left: viewport.scrollLeft + bounds.left + cx * bounds.width - centerX,
+    top: viewport.scrollTop + bounds.top + cy * bounds.height - centerY,
     behavior: 'smooth'
   });
   el('out').disabled = scale === 1;

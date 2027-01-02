@@ -58,14 +58,26 @@ for(const start of entries)for(const end of priorities){
   assert.ok(route,start+' → '+end);
   const origin=places.find(p=>p.id===start),dest=places.find(p=>p.id===end);
   const a=floors.find(f=>f.id===origin.floor),b=floors.find(f=>f.id===dest.floor);
-  const bridges=route.transitions.filter(t=>t.type==='bridge');
-  assert.equal(bridges.length,a.block===b.block?0:1,start+' → '+end);
-  for(const t of bridges)assert.deepEqual([t.from.floor,t.to.floor].sort(),['a-floor1','b-floor2']);
+  const crossings=route.transitions.filter(t=>['bridge','passage'].includes(t.type));
+  assert.equal(crossings.length,a.block===b.block?0:1,start+' → '+end);
+  for(const t of crossings){
+    assert.equal(t.type,'passage');
+    assert.deepEqual([t.from.floor,t.to.floor].sort(),['a-ground','b-ground']);
+  }
+  assert.deepEqual([route.nodes.at(-1).x,route.nodes.at(-1).y],Array.from(roomApproaches[end].slice(1)));
   verifyStages(route);count++;
+}
+for(const [start,end] of [['a-ground-entrance-lby','b1-dk1'],['b1-dk1','a-ground-entrance-lby']]){
+  const route=shortestPath('place:'+start,'place:'+end);
+  const stages=buildRouteStages(route);
+  assert.equal(stages.length,2);
+  assert.ok(stages.every(stage=>stage.floor.endsWith('-ground')));
 }
 let roomPairs=0;
 for(const start of priorities)for(const end of priorities)if(start!==end){
   const route=shortestPath('place:'+start,'place:'+end); assert.ok(route,start+' → '+end); verifyStages(route);
   roomPairs++;
 }
-console.log('PASS: six SVG viewBoxes, unique room IDs/codes, search aliases, graph bounds, '+count+' entrance routes and '+roomPairs+' room-to-room routes; confirmed bridge only.');
+const upperBridge=shortestPath('place:a1-mm2','place:b2-makmal-stroustrup-1');
+assert.ok(upperBridge.transitions.some(t=>t.type==='bridge'));
+console.log('PASS: six SVG viewBoxes, unique room IDs/codes, search aliases, graph bounds, '+count+' entrance routes and '+roomPairs+' room-to-room routes; ground-floor crossings and entrance endpoints.');

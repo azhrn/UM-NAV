@@ -39,7 +39,7 @@ function launch(preference, blocked = false) {
 }
 function check(state, dark) {
   assert.equal(state.root.dataset.theme, dark ? 'dark' : 'light');
-  assert.equal(state.meta.content, dark ? '#111923' : '#fff7ef');
+  assert.equal(state.meta.content, dark ? '#161618' : '#f6f6f7');
   assert.equal(state.elements['theme-toggle'].attributes['aria-pressed'], String(dark));
   assert.equal('hidden' in state.elements['theme-moon'].attributes, dark);
   assert.equal('hidden' in state.elements['theme-sun'].attributes, !dark);
@@ -54,8 +54,8 @@ check(launch('unknown'), false);
 const restricted = launch(null, true);
 check(restricted, false); restricted.click(); check(restricted, true);
 for (const [variable,value] of Object.entries({
-  ink:'#162a41', muted:'#53687e',accent:'#b5440c',pale:'#fff0e5',line:'#ecd6c6',surface:'#fff',paper:'#fff7ef'
+  ink:'#202124', muted:'#5f6368',accent:'#a43b00',pale:'#fff0e5',line:'#e4e5e7',surface:'#fff',paper:'#f6f6f7'
 })) assert.ok(css.split('}')[0].includes('--'+variable+': '+value+';'));
 assert.ok(css.includes(':root[data-theme="dark"]'));
 assert.ok(html.indexOf('src="theme.js"') < html.indexOf('href="style.css"'));
-console.log('PASS: original default palette, dark toggle, stored preference, icon state, browser theme color, blocked storage fallback');
+console.log('PASS: neutral and orange palette, dark toggle, stored preference, icon state, browser theme color, blocked storage fallback');

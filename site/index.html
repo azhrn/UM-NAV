@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fff7ef">
+  <meta name="theme-color" content="#f6f6f7">
   <title>UM-NAV · Campus wayfinding</title>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
@@ -28,6 +28,22 @@
     </div>
   </header>
   <main>
+    <section class="panel search-panel" aria-labelledby="search-title">
+      <h1 id="search-title" data-ms="Cari bilik">Find a room</h1>
+      <input type="search" id="search" aria-labelledby="search-title" placeholder="Search by room code or name" data-ms-placeholder="Cari mengikut kod atau nama bilik" autocomplete="off">
+      <div id="filters" class="filters" role="group" aria-label="Filter rooms" data-ms-aria-label="Tapis bilik">
+        <button data-filter="all" aria-pressed="true" data-ms="Semua">All</button>
+        <button data-filter="lecture" aria-pressed="false" data-ms="Dewan kuliah">Lecture halls</button>
+        <button data-filter="lab" aria-pressed="false" data-ms="Makmal">Labs</button>
+        <button data-filter="toilet" aria-pressed="false" data-ms="Tandas">Toilets</button>
+      </div>
+      <p id="results-status" class="muted" role="status"></p>
+      <div id="results" class="place-list"></div>
+      <details>
+        <summary data-ms="Lihat tempat di aras ini">Browse places on this floor</summary>
+        <div id="directory" class="place-list"></div>
+      </details>
+    </section>
     <section class="map-section" aria-labelledby="floor">
       <div class="map-panel">
         <h2 id="floor"></h2>
@@ -65,36 +81,15 @@
     <section id="navigation-sheet" class="navigation-sheet" data-expanded="false" aria-label="Route planner" data-ms-aria-label="Perancang laluan">
       <button id="sheet-toggle" type="button" aria-expanded="false" aria-controls="sheet-details route-extra">
         <span class="sheet-handle" aria-hidden="true"></span>
-        <span id="sheet-toggle-label">Search &amp; route details</span>
+        <span id="sheet-toggle-label">Starting point &amp; route details</span>
         <span class="sheet-chevron" aria-hidden="true">⌃</span>
       </button>
       <div id="sheet-details" class="sheet-details">
-    <section class="panel search-panel" aria-labelledby="search-title">
-      <h1 id="search-title" data-ms="Rancang laluan">Plan your route</h1>
-      <div class="route-fields">
+      <div class="panel route-fields">
         <label for="origin-select" data-ms="Titik permulaan">Starting point</label>
         <select id="origin-select"></select>
         <p id="origin-hint" class="muted"></p>
       </div>
-      <div class="destination-field">
-        <label for="search" data-ms="Destinasi">Destination</label>
-        <p id="destination-hint" class="muted" data-ms="Ketik bilik pada peta atau cari di bawah.">Tap a room on the map or search below.</p>
-      </div>
-      
-      <input type="search" id="search" placeholder="Search by room code or name" data-ms-placeholder="Cari mengikut kod atau nama bilik" autocomplete="off">
-      <div id="filters" class="filters" role="group" aria-label="Filter rooms" data-ms-aria-label="Tapis bilik">
-        <button data-filter="all" aria-pressed="true" data-ms="Semua">All</button>
-        <button data-filter="lecture" aria-pressed="false" data-ms="Dewan kuliah">Lecture halls</button>
-        <button data-filter="lab" aria-pressed="false" data-ms="Makmal">Labs</button>
-        <button data-filter="toilet" aria-pressed="false" data-ms="Tandas">Toilets</button>
-      </div>
-      <p id="results-status" class="muted" role="status"></p>
-      <div id="results" class="place-list"></div>
-      <details>
-        <summary data-ms="Lihat tempat di aras ini">Browse places on this floor</summary>
-        <div id="directory" class="place-list"></div>
-      </details>
-    </section>
 
       </div>
       <div class="panel room-card" id="room-card">
@@ -110,8 +105,8 @@
           <p id="stage-instruction" aria-live="polite"></p>
           <p id="stage-caution" class="muted" data-ms="Laluan anggaran — semak papan tanda.">Approximate route — follow posted signs.</p>
           <div class="stage-controls">
-            <button id="previous-stage" type="button" data-ms="Aras sebelumnya">Previous floor</button>
-            <button id="next-stage" type="button" class="primary" data-ms="Aras seterusnya">Next floor</button>
+            <button id="previous-stage" type="button">Previous floor</button>
+            <button id="next-stage" type="button" class="primary">Next floor</button>
             <button id="resume-stage" type="button" class="primary" hidden data-ms="Kembali ke laluan">Return to route</button>
           </div>
         </section>

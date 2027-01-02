@@ -35,6 +35,7 @@ const ctx=vm.createContext({
   window:{addEventListener(){},prompt(){}},
   localStorage:{getItem:key=>prefs.get(key),setItem:(key,val)=>prefs.set(key,val)},
   location,history:{replaceState:(_,__,url)=>{location.href=url.href;}},
+  getComputedStyle:()=>({paddingLeft:"20px",paddingRight:"20px",paddingTop:"20px",paddingBottom:"20px"}),
   console,URL,clearTimeout,setTimeout,navigator:{}
 });
 vm.runInContext(['places.js','map-data.js','i18n.js','graph.js','app.js'].map(read).join('\n'),ctx);
@@ -46,18 +47,20 @@ const clickMap=id=>{
   els['map-labels'].listeners.click(event(target));
 };
 assert.equal(state().floor,'b1');
+assert.equal(vm.runInContext('fitWidth()',ctx),310,'Fit subtracts both map insets');
 clickMap('b1-mm7');assert.equal(state().active,'b1-mm7');assert.equal(state().origin,'b1-main');
 assert.ok(els.route.children.length>0 || els['route-steps'].children.length>0);
 els['origin-select'].listeners.change({target:{value:'a-ground-entrance-lby'}});
 assert.equal(state().origin,'a-ground-entrance-lby');assert.equal(state().manual,'a-ground-entrance-lby');
-assert.ok(els['route-steps'].children.some(e=>/bridge/i.test(e.children[0].textContent)));
+assert.ok(els['route-steps'].children.some(e=>/ground-floor passage/i.test(e.children[0].textContent)));
 assert.equal(state().floor,'a-ground');
 assert.equal(state().routeStageIndex,0);
 assert.equal(els['stage-navigator'].hidden,false);
 assert.equal(els['previous-stage'].disabled,true);
 assert.equal(els['transition-marker'].hidden,false);
 const stages=Array.from(state().stages);
-assert.ok(stages.includes('a-floor1') && stages.includes('b-floor2') && stages.at(-1)==='b1');
+assert.deepEqual(stages,['a-ground','b-ground','b1']);
+assert.equal(els['next-stage'].textContent,'Next block');
 for(let i=1;i<stages.length;i++){
   els['next-stage'].onclick();
   assert.equal(state().floor,stages[i]);assert.equal(state().routeStageIndex,i);
@@ -65,6 +68,7 @@ for(let i=1;i<stages.length;i++){
 }
 assert.equal(els['next-stage'].disabled,true);
 assert.equal(els.destination.hidden,false);
+assert.equal(els.destination.style.left,100 * 581.5 / 645 + '%');
 els['previous-stage'].onclick();assert.equal(state().floor,stages.at(-2));
 els['route-steps'].children[0].children[0].onclick();assert.equal(state().floor,'a-ground');
 els.blocks.listeners.click(event(els.blocks.children[1]));
@@ -101,4 +105,4 @@ els['origin-select'].listeners.change({target:{value:'b1-main'}});
 assert.equal(state().origin,'b1-main');
 assert.equal(new URL(location.href).searchParams.get('start'),'b1-main');
 els['clear-route'].onclick();assert.equal(state().active,undefined);assert.equal(state().origin,'b1-main');
-console.log('PASS: map click, automatic block entrance, explicit start, bridge route, bilingual labels and instructions, wheel and pinch zoom, bilingual search, stage navigation, route markers, mobile sheet toggle, no QR scanner, clear destination');
+console.log('PASS: map click, automatic block entrance, explicit start, ground-floor crossing, bilingual labels and instructions, wheel and pinch zoom, bilingual search, stage navigation, route markers, mobile sheet toggle, no QR scanner, clear destination');
